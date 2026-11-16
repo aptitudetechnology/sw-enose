@@ -288,3 +288,9 @@ copper-dependent thiol responses), being sought by the user.
   from memory, to be sourced); sensors pre-calibrated to ppm, so not raw transducer signals.
 - [ ] Decide whether to use it: a CH3SH vs H2S vs air test with exposure-held-out splits and a
   pre-exposure negative control, as for the wind tunnel.
+- [x] **Read Li et al. 2016** (`reports/Li-2016-OR2T11-notes.md`): human OR2T11 responds to
+  methanethiol with copper; does not respond to H2S (measured); DMS not named. EC50s are only in
+  the Supporting Information.
+- [ ] Get the Li 2016 Supporting Information (`ja6b06983_si_001.pdf`); extract the methanethiol
+  EC50 (with/without copper) and any sulfide results; then add OR2T11 to the receptor
+  parameters with copper as an explicit condition.
