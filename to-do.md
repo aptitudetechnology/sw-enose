@@ -246,6 +246,10 @@ comparison.
 - [x] **Generic log-then-L2 matches Olsen in the few-sample setting too** (within ~0.01, every
   classifier). Best: linear SVM + log-then-L2, k = 10 per gas, 0.976.
 - [ ] How few samples are enough per gas (k = 1, 2), per classifier?
-- [ ] Wind-tunnel dataset (UCI 251, raw time series, 7.8 GB) once the time-varying pipeline
-  (depression) exists.
+- [x] **Wind-tunnel controls** (`demo_windtunnel_*.py`, `temporal-plan.md`): the clean-air window
+  names the gas (0.71-0.79 held-out days, ~0.90 within two-gas days). A setup change at each gas
+  switch, not recorded in the files. Early-recognition tests here are confounded.
+- [ ] Wind tunnel, question 2: train at some positions / fan speeds, test at others, static
+  features first, then the temporal stages against a generic high-pass control.
+- [ ] Build `sw_enose/temporal.py` (baseline, depression, adaptation, Olsen per time step).
 
