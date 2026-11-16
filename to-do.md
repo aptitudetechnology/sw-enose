@@ -291,6 +291,8 @@ copper-dependent thiol responses), being sought by the user.
 - [x] **Read Li et al. 2016** (`reports/Li-2016-OR2T11-notes.md`): human OR2T11 responds to
   methanethiol with copper; does not respond to H2S (measured); DMS not named. EC50s are only in
   the Supporting Information.
-- [ ] Get the Li 2016 Supporting Information (`ja6b06983_si_001.pdf`); extract the methanethiol
-  EC50 (with/without copper) and any sulfide results; then add OR2T11 to the receptor
-  parameters with copper as an explicit condition.
+- [x] **Li 2016 SI read** (`data/li2016/`): no methanethiol EC50 (one dose, 300 uM: strong with
+  copper, none without); H2S negative to 100-300 uM; dimethyl sulfide not tested. Table S2
+  (13 thiols, EC50 with copper) transcribed.
+- [ ] Methanethiol: ask the authors for a dose series, or decide on a labelled synthetic
+  stand-in (ethanethiol). Copper in nasal mucus is an unmeasured model input.

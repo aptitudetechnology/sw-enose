@@ -1,0 +1,19 @@
+# Transcribed from Li et al. 2016 J. Am. Chem. Soc. 138:13281, Supporting Information Table S2
+# (ja6b06983_si_001.pdf p. S29), 17 Nov 2026. EC50 in uM, luciferase assay, Hana3A cells,
+# with 30 uM CuCl2 ("with_cu") or no added metal ("no_cu"). ">100" means no EC50 within the
+# tested range (top concentration 100 uM). Human receptor OR2T11; mouse MOR244-3 for reference.
+# Methanethiol, hydrogen sulfide and dimethyl sulfide are NOT in this table: see README.md.
+odorant,cas,or2t11_no_cu,or2t11_with_cu,mor244_3_no_cu,mor244_3_with_cu
+ethanethiol,75-08-1,>100,24.0,>100,>100
+propane-1-thiol,107-03-9,>100,6.1,>100,>100
+propane-2-thiol,75-33-2,>100,7.4,>100,>100
+2-methylpropane-2-thiol,75-66-1,>100,13.1,>100,>100
+2-methylpropane-1-thiol,513-44-0,>100,9.1,>100,>100
+butane-2-thiol,513-53-1,>100,8.9,>100,>100
+3-methylbutane-2-thiol,2084-18-6,>100,28.2,>100,>100
+prop-2-ene-1-thiol,870-23-5,>100,1.6,>100,>100
+(methylthio)methanethiol,29414-47-9,>100,2.2,20.0,1.0
+1-(methylthio)ethanethiol,31331-53-0,>100,1.2,27.3,2.2
+thiolane-2-thiol,61477-08-5,>100,2.5,3.2,0.5
+"2,3,5-trithiahexane",42474-44-2,>100,18.2,5.3,5.4
+bis(methylthiomethyl) disulfide,85544-38-3,>100,2.0,1.8,0.4

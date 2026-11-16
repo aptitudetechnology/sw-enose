@@ -2,9 +2,9 @@
 
 Li S, Ahmed L, Zhang R, Pan Y, Matsunami H, Burger JL, Block E, Batista VS, Zhuang H. *J. Am.
 Chem. Soc.* 138 (2016) 13281-13288, doi 10.1021/jacs.6b06983. PDF in `sources/li2016.pdf`
-(gitignored: ACS copyright). Main text read in full on 17 Nov 2026. **The Supporting
-Information (Tables S1, S2, "EC50 data", Figures S2-S5) has not been obtained**; the main text
-gives no EC50 values, only normalised dose-response plots.
+(gitignored: ACS copyright). Main text read in full on 17 Nov 2026; Supporting Information
+(`sources/ja6b06983_si_001.pdf`, gitignored) read on the same day: Tables S1-S2 and Figures
+S3-S5. Table S2 transcribed to `data/li2016/or2t11_ec50.csv`.
 
 ## Measured findings (as reported)
 
@@ -27,7 +27,17 @@ gives no EC50 values, only normalised dose-response plots.
 - Thresholds quoted: TBM 0.029 ppb (human; Nagata); ethanethiol 0.05 ppb (Fischer 1887); spider
   monkey ethanethiol 0.00096 ppb.
 
-## For sw-enose
+## What the Supporting Information settles
+
+- **Methanethiol: no EC50.** One concentration (300 uM) in the real-time assay: strong response
+  with copper (~0.9 of maximum, read by eye), partial with silver, none without metal. It is
+  a measured responder with unmeasured potency.
+- **Hydrogen sulfide: measured negative** up to 100-300 uM, with or without copper.
+- **Dimethyl sulfide: not tested** (not in Table S1).
+- **EC50s with copper for 13 other thiols** (1.2-28.2 uM; ethanethiol 24.0 uM). Without copper
+  all are >100 uM.
+
+## For sw-enose (written before the SI was read; superseded where it conflicts)
 
 - **Methyl mercaptan: closable**, if the SI gives an EC50 for methanethiol on OR2T11 with copper.
   It would be one receptor, so methyl mercaptan would activate a single channel in the model;
@@ -42,5 +52,7 @@ gives no EC50 values, only normalised dose-response plots.
 
 ## Next
 
-Obtain the Supporting Information: ACS file `ja6b06983_si_001.pdf`, normally free on the
-article page (https://pubs.acs.org/doi/10.1021/jacs.6b06983, "Supporting Information").
+Methanethiol stays refused unless a dose-response is found: the rules forbid inventing an EC50
+from one point. Options: ask the authors (Zhuang, Block) whether a methanethiol dose series
+exists; or treat ethanethiol (24 uM with copper) as an explicitly labelled *synthetic*
+stand-in, never as measured.
