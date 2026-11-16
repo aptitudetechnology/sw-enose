@@ -146,3 +146,13 @@ within two-gas days. Question 2 (position and fan generalisation) compares respo
 gas and is less exposed; it is the better next test. Gas-on features still beat their own
 controls by a margin (two-gas days 0.98 vs 0.90; held-out days 0.80 vs 0.79 unbaselined, so the
 unbaselined snapshot is almost all leak).
+
+## Distance decoding: the clean test (16 Nov 2026)
+
+Schmuker et al. 2016 decode source distance from bout counts on this dataset. Reproduced
+(`demo_windtunnel_bouts.py`): 0.19 m vs 0.18 published, chance 0.45. The session leak exists
+for distance too (clean-air level alone 0.30 m) but bouts beat it for 9 of 11 gases and survive
+holding out a whole position (0.22 vs 0.36). **Question 2 is therefore re-based on distance
+decoding**: temporal stages against their cascaded filter (the generic "emphasise change"
+control), clean-air level as the leak floor, then generalisation across fan speeds. Notes:
+`reports/Schmuker-2016-plume-structure-notes.md`.

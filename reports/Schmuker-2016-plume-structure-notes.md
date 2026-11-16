@@ -3,7 +3,8 @@
 *Sensors and Actuators B* 235 (2016) 636–646. Read from the arXiv version 1602.01815v2 (author
 manuscript R1, 18 May 2016, with supplement), `sources/1602.01815v2.pdf`, obtained by the user.
 Read in full on 16 Nov 2026. Not committed: the arXiv licence for this file was not checked.
-Code (stated in the paper, not yet looked at): https://github.com/BioMachineLearning/exploiting_plume_structure
+Code: https://github.com/BioMachineLearning/exploiting_plume_structure (MIT; commit 56bce8d), cloned
+to `data/schmuker2016/repo` (gitignored) and read, not run. Reimplemented in `sw_enose/plume.py`.
 
 ## What they did
 
@@ -14,7 +15,10 @@ Code (stated in the paper, not yet looked at): https://github.com/BioMachineLear
   plume filaments hitting the sensor. Causal filter: Gaussian smoothing (σ 0.3 s), then a
   first difference, then an exponential moving average (half-life 0.4 s). A bout is a stretch
   where the filtered signal rises. Bouts smaller than mean + 3 SD of the bouts in the clean-air
-  period (up to about 50 s) are discarded.
+  period are discarded. In the code: the clean-air period ends at the flow-controller onset
+  (~20 s), the threshold is pooled over all distances and trials of a gas and sensor, bouts are
+  counted over the whole 260 s recording, the smoothing window is trailing (≈1.5 s lag), and the
+  signal is raw resistance, so a "bout" is the recovering part of each dip in the derivative.
 - **Data used:** mostly board 5 (centre line), one sensor at a time, 20 trials per
   gas × position, mostly heater 6 V and the lowest fan speed; sensor 1 (TGS 2611) dropped for
   artefacts.
@@ -58,8 +62,8 @@ predict distance.
 **But their feature is much less exposed than ours.** A bout count measures fast rises during
 gas, not the baseline level. The leak we found is a baseline pattern, and our baseline-relative
 features still leaked (0.41–0.45), so "less exposed" is PLAUSIBLE, not shown. The paper has no
-negative control: pre-release bouts are only used to set the threshold, and that threshold is set
-separately for each gas × board, i.e. per position (and so per session).
+negative control: pre-release bouts are only used to set the threshold (pooled over positions,
+per gas and sensor).
 
 **Check we can run (UNTESTED):** count bouts in the 0–20 s clean-air window with the same filter
 and ask whether they predict distance. They should not. If they do, the distance result carries
@@ -82,3 +86,28 @@ a session effect.
 5. **Biological link (lead):** a bank of filters with different time constants, like the
    receptor neurons in Park et al. 2014 (lobster "bursting" ORNs), is a clean biomimetic
    variant to test against a single filter.
+
+## Reproduction and negative controls (16 Nov 2026, `demo_windtunnel_bouts.py`)
+
+Their setting (6.0 V, lowest fan, board 5, sensors 2–8, 5-fold CV over trial blocks), our
+reimplementation, decision rules written into the demo first. Chance (predict the mean): 0.45 m.
+
+- **Reproduced.** Acetaldehyde, TGS 2610: RMSE 0.189 ± 0.058 m (paper 0.18 ± 0.03). Best sensor
+  per gas, mean over 11 gas folders: 0.190 m (paper ~0.17).
+- **The session leak is real here too, but smaller than the signal.** Clean-air resistance level
+  alone, same regression and best-sensor choice: mean 0.303 m. So day-to-day drift, which lines
+  up with distance because positions were recorded in sequence, gets about a third of the way
+  from chance to the bout result.
+- **Bout counts beat the leak** by more than 0.05 m for 9 of 11 gases. Not for acetone (bouts
+  0.41, level 0.37: neither works; 9 of its 20 L1 recordings have no usable flow onset) or
+  ethylene (0.16 vs 0.20).
+- **Clean-air bouts** carry little (mean 0.41), except CO_4000 (0.27) and ethylene (0.37): fewer
+  clean-air bouts at L1 (about 9 vs 12 elsewhere). Unexplained; possibly gas near the source
+  before release.
+- **Leave one position out** (predict a distance never trained on): bouts 0.216, level 0.364.
+  The bout result survives; the leak shrinks.
+
+**Reading:** the distance result is mostly real, not a session artefact, ESTABLISHED for this
+setting. That makes plume fluctuation the part of this dataset that a temporal stage can be
+tested on fairly: a stage that "emphasises change" should be compared with their filter here,
+with the clean-air level as the leak floor.

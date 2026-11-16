@@ -227,9 +227,11 @@ comparison.
   same dataset; bout counts from a cascaded filter predict source distance (~0.18 m). No
   negative control, and position is confounded with day (only 15 of 126 gas-days hold two
   positions). The 9 boards are cross-wind locations, board 5 the centre line.
-- [ ] Negative control on their feature: do bout counts in the 0-20 s clean-air window predict
-  distance? Then reproduce their distance result, then test depression/adaptation against their
-  filter (wind-tunnel question 2). Read their code first (do not run it unread).
+- [x] **Reproduced Schmuker 2016 with negative controls** (`demo_windtunnel_bouts.py`,
+  `sw_enose/plume.py`): 0.189 m vs 0.18 published; clean-air level alone 0.30 m (chance 0.45);
+  bouts beat the leak for 9/11 gases, and hold up when a whole position is held out (0.22 vs 0.36).
+- [ ] Wind-tunnel question 2 proper: depression / adaptation stages vs their cascaded filter on
+  distance decoding, clean-air level as the leak floor; then across fan speeds.
 - [ ] Check whether the Dennler et al. 2024 Sci Adv high-speed e-nose data is public and leak-free.
 - [ ] Add a send-on-delta change detector as a second generic control for the temporal stages.
 - [ ] Skim the newly found systems (Juergensen 2021, Borthakur & Cleland 2019, Jing 2017, Pearce
