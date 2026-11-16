@@ -223,8 +223,13 @@ comparison.
   Perspective on event-driven processing; every system it surveys processes sensor signals, none
   starts from receptor data or models air-to-mucus transfer (novelty PLAUSIBLE, not settled: it
   covers spiking work only). No protocol advice on the session leak.
-- [ ] Read Schmuker, Bahr & Huerta 2016 (plume structure, MOX, source distance) before designing
-  wind-tunnel question 2.
+- [x] **Read Schmuker, Bahr & Huerta 2016** (`reports/Schmuker-2016-plume-structure-notes.md`):
+  same dataset; bout counts from a cascaded filter predict source distance (~0.18 m). No
+  negative control, and position is confounded with day (only 15 of 126 gas-days hold two
+  positions). The 9 boards are cross-wind locations, board 5 the centre line.
+- [ ] Negative control on their feature: do bout counts in the 0-20 s clean-air window predict
+  distance? Then reproduce their distance result, then test depression/adaptation against their
+  filter (wind-tunnel question 2). Read their code first (do not run it unread).
 - [ ] Check whether the Dennler et al. 2024 Sci Adv high-speed e-nose data is public and leak-free.
 - [ ] Add a send-on-delta change detector as a second generic control for the temporal stages.
 - [ ] Skim the newly found systems (Juergensen 2021, Borthakur & Cleland 2019, Jing 2017, Pearce

@@ -12,7 +12,9 @@ Verified from the files (16 Nov 2026), not from the page:
     0.5 V steps; fan set-points 000/060/100; 111 days, 7 Dec 2010 to 25 Sep 2011.
   - Columns (92): 0 time (ms); 1 fan set-point; 2 fan reading; 3-5 mass-flow set-points (%);
     6-8 mass-flow readings (%); 9 temperature (C); 10 relative humidity (%); then 9 boards of
-    [marker "1", 8 sensor resistances (kOhm)].
+    [marker "1", 8 sensor resistances (kOhm)]. Per Schmuker et al. 2016 (not checked here) the 9
+    boards stand across the tunnel, board 5 on the centre line, and the 8 columns are TGS 2611,
+    2612, 2610, 2602, 2600, 2600, 2620, 2620; distances L1-L6 are 0.25-1.45 m.
   - Gas release is the same in every recording sampled: flow set-point on at ~20.2 s, off at
     ~200.1 s; recordings run to 260 s. So 0-20 s is a clean-air baseline.
   - Sampling is irregular (median 10 or 20 ms, gaps up to ~1 s), so recordings are resampled
