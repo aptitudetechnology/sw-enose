@@ -219,8 +219,16 @@ comparison.
   odorants more than water does, by about tenfold at log P 3 (extrapolated). This matters most for
   C8–C10.
 - [x] `reports/` and `research_notes/` committed in 8312e92.
-- [ ] Read the 2025 Dennler et al. neuromorphic machine-olfaction review in full, the largest gap in
-  the novelty search.
+- [x] **Read the 2025 Dennler et al. review in full** (`reports/Dennler-2025-review-notes.md`). A
+  Perspective on event-driven processing; every system it surveys processes sensor signals, none
+  starts from receptor data or models air-to-mucus transfer (novelty PLAUSIBLE, not settled: it
+  covers spiking work only). No protocol advice on the session leak.
+- [ ] Read Schmuker, Bahr & Huerta 2016 (plume structure, MOX, source distance) before designing
+  wind-tunnel question 2.
+- [ ] Check whether the Dennler et al. 2024 Sci Adv high-speed e-nose data is public and leak-free.
+- [ ] Add a send-on-delta change detector as a second generic control for the temporal stages.
+- [ ] Skim the newly found systems (Juergensen 2021, Borthakur & Cleland 2019, Jing 2017, Pearce
+  2013, Huo 2023, Yan 2023, Han 2022, Stasenko 2023) for anything receptor-level.
 
 ## Real sensor data (16 Nov 2026)
 

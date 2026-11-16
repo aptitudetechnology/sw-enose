@@ -16,7 +16,7 @@ Two of sw-enose's own assumptions sit behind the current literature:
 - **Air-water partitioning.** The prior work measured mucus partitioning and replaced the air-water value with a corrected one (Scott et al. 2014).
 - **Fan-in.** The bug sw-enose found and fixed is what Litwin-Kumar et al. 2017 predict. Dasgupta et al.'s own supplement already scaled fan-in as a fraction of input dimension.
 
-These searches were centred on PubMed and read many papers only at abstract level. The single most important unread source is the 2025 Dennler et al. review. "Not found" below always means a search gap, not evidence of absence.
+These searches were centred on PubMed and read many papers only at abstract level. The 2025 Dennler et al. review was later read in full (`Dennler-2025-review-notes.md`, 16 Nov 2026). "Not found" below always means a search gap, not evidence of absence.
 
 ## Bio-inspired e-nose pipelines have existed since 2006
 
