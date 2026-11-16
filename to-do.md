@@ -268,3 +268,23 @@ comparison.
   features first, then the temporal stages against a generic high-pass control.
 - [ ] Build `sw_enose/temporal.py` (baseline, depression, adaptation, Olsen per time step).
 
+
+## Breath sulfur gases (17 Nov 2026)
+
+Human receptor data: none usable (M2OR: H2S absent; methanethiol one screen, 8 responses, no
+EC50; dimethyl sulfide 9 entries, no response). Lead: Li et al. 2016 JACS 138:13281 (OR2T11,
+copper-dependent thiol responses), being sought by the user.
+
+- [x] **Found a public sensor dataset**: Hussain 2023, Mid Sweden University, "Multi-sensor
+  dataset for normal air, Methyl Mercaptan and Hydrogen Sulfide gas classification", doi
+  10.5878/7zs8-5611, CC BY 4.0. Fetch: `scripts/fetch_miun_sulfur.sh` (checksums verified).
+  Inspected: 654,440 rows at 1 Hz (one continuous ~7.6-day timeline), 4 sensors whose outputs
+  are already in ppm (models and type not stated), humidity, temperature, true concentration,
+  label. 133 gas exposures of ~30 min, 2-25 ppm, at 30% and 50% RH, separated by air. All four
+  sensors respond to both gases (H2S more strongly). Gases run in blocks (11 switches between
+  CH3SH and H2S), so splits must hold out whole exposures, preferably blocks. Some rows
+  labelled air carry a non-zero true concentration (up to 4 ppm), to be checked.
+- Limits: no dimethyl sulfide; no breath; 2-25 ppm is far above typical breath levels (sub-ppm,
+  from memory, to be sourced); sensors pre-calibrated to ppm, so not raw transducer signals.
+- [ ] Decide whether to use it: a CH3SH vs H2S vs air test with exposure-held-out splits and a
+  pre-exposure negative control, as for the wind tunnel.
