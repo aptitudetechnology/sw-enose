@@ -106,3 +106,43 @@ here, but only if the CPU proves too slow.
   and is subtracted from how any result is read.
 - **Two-gas days:** as a secondary check free of the day confound, compare gases recorded on the
   same day where possible.
+
+## Results: controls and static baseline (16 Nov 2026)
+
+Heater 5.0 V, 3,494 recordings, 10 gases, day split as fixed above. Scripts:
+`demo_windtunnel_baseline.py`, `demo_windtunnel_controls.py`, `demo_windtunnel_switch.py`.
+
+| Held-out days (chance 0.10) | logistic | linear SVM | RBF SVM |
+|---|---|---|---|
+| negative control, 0–20 s (no gas) | 0.706 | 0.732 | 0.788 |
+| baselined control, change within 0–20 s | 0.450 | 0.426 | 0.408 |
+| snapshot at 90 s, no baseline | 0.760 | 0.792 | 0.798 |
+| static, baselined (steady level and peak drop) | 0.542 | 0.583 | 0.596 |
+
+Two-gas days (20 days, 794 recordings, "which of the day's two gases?", chance 0.50): pre-gas
+control 0.90–0.92, baselined control 0.88–0.90, snapshot 0.98–0.99, static 0.98–0.99.
+
+- **The negative control fails.** The clean-air window names the gas far above chance across
+  days, after baseline subtraction, and within a single day. The Dennler et al. warning applies
+  to this dataset in full.
+- **Not carry-over.** Each two-gas day ran its gases in two blocks. On the first recording after
+  the switch, the pre-gas window points to the *new* gas 0.90 of the time (the previous gas
+  0.10).
+- **Not logged early gas.** All mass-flow set-points are 0 before 20.2 s; the small flow readings
+  (0–3%) look the same either side of a switch.
+- **Not the fan.** Every switch goes fan 100 → 0, but so do 237 transitions inside blocks.
+- **What happens:** at each switch the clean-air baseline shifts in a direction that matches gas
+  B's usual baseline on other days (correlation across sensors, median +0.81, 16 of 20 switches;
+  ordinary steps inside a block, +0.00). The shift is only modestly larger than normal
+  recording-to-recording steps (median 2.0% vs 1.3%) and does not resemble gas B's response
+  (+0.05). So trace gas arriving early is not supported (PLAUSIBLE only: a trace concentration
+  need not look like the full response). Some setup change made with each gas, consistent per
+  gas across days, is not recorded in the files.
+
+**Consequence for the questions above.** Question 1 (early recognition) cannot be tested
+cleanly here: the earliest windows carry the leak, so a time-based stage that looked earlier
+could be reading it. Any result must be stated as the gain over the matched pre-gas control
+within two-gas days. Question 2 (position and fan generalisation) compares responses during
+gas and is less exposed; it is the better next test. Gas-on features still beat their own
+controls by a margin (two-gas days 0.98 vs 0.90; held-out days 0.80 vs 0.79 unbaselined, so the
+unbaselined snapshot is almost all leak).

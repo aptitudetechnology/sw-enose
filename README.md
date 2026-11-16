@@ -485,6 +485,18 @@ design was fixed before running.
   the one the data's concentration maxima support best. Accuracy is unaffected; per-gas
   statements are not made.
 
+## Wind-tunnel recordings: the controls fail (16 Nov 2026)
+
+First look at time-resolved data (UCI wind tunnel, 72 sensors, 10 gases), before any temporal
+stage was tried; details and tables in `temporal-plan.md`. A classifier given only the 20 s of
+clean air **before** each gas release names the gas 0.71–0.79 of the time on held-out days
+(chance 0.10), 0.41–0.45 after baseline subtraction, and about 0.90 between the two gases of a
+single day (chance 0.50). It is not carry-over from the previous run, not logged early gas flow
+and not the fan: at each gas switch the clean-air baseline shifts toward that gas's usual
+pattern, for reasons the files do not record. An unbaselined snapshot during gas (0.80) is
+barely better than the leak (0.79). So this dataset cannot cleanly test "do time-based stages
+recognise a gas sooner"; generalisation across position and fan speed is the next test.
+
 ## Not done yet
 
 Published human detection thresholds in air for C3-C10, which is the next piece and the one the

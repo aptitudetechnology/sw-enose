@@ -18,6 +18,9 @@ Verified from the files (16 Nov 2026), not from the page:
   - Sampling is irregular (median 10 or 20 ms, gaps up to ~1 s), so recordings are resampled
     onto a uniform grid using the time column.
   - Gas and day are heavily confounded: 91 of the 111 days hold a single gas.
+  - 228 recordings are empty one-line stubs (~340 bytes), all CO_4000 at L2 on 30-31 May 2011,
+    a failed session. The next-smallest real file is 3.6 MB, so `inventory` drops files under
+    MIN_BYTES by default.
 """
 import re
 import zipfile
@@ -26,6 +29,7 @@ from dataclasses import dataclass
 import numpy as np
 
 GAS_ON_S, GAS_OFF_S, DURATION_S = 20.2, 200.1, 260.0
+MIN_BYTES = 100_000       # empty stubs are ~340 B; the smallest real recording is ~3.6 MB
 SENSOR_COLS = np.array([12 + 9 * b + s for b in range(9) for s in range(8)])   # 72 sensor columns
 assert len(SENSOR_COLS) == 72 and SENSOR_COLS[-1] == 91
 
@@ -47,13 +51,16 @@ class Recording:
     fan: int           # fan set-point code: 0, 60, 100
 
 
-def inventory(zip_path):
-    """Every recording's metadata, from file names alone (no file is read)."""
+def inventory(zip_path, skip_empty=True):
+    """Every recording's metadata, from file names and sizes alone (no file is read).
+
+    skip_empty: drop the empty stub recordings (under MIN_BYTES); see the module docstring.
+    """
     out = []
     with zipfile.ZipFile(zip_path) as z:
         for info in z.infolist():
             m = _NAME.match(info.filename)
-            if not m:
+            if not m or (skip_empty and info.file_size < MIN_BYTES):
                 continue
             out.append(Recording(name=info.filename, gas=m["gas"], ppm=int(m["ppm"]),
                                  folder=m["folder"], position=int(m["loc"][1]),

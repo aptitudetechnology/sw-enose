@@ -31,7 +31,7 @@ def test_sensor_columns_skip_the_board_markers():
 
 
 def test_inventory_parses_names_and_skips_stray_files(tmp_path):
-    inv = inventory(_fake_zip(tmp_path, [0, 10]))
+    inv = inventory(_fake_zip(tmp_path, [0, 10]), skip_empty=False)
     assert len(inv) == 1
     r = inv[0]
     assert (r.gas, r.ppm, r.position, r.day, r.heater_v, r.fan) == ("CO", 4000, 2, "20110512", 5.0, 60)
@@ -51,7 +51,8 @@ def test_resampling_puts_sensors_on_a_uniform_grid_and_fills_gaps(tmp_path):
 
 @pytest.mark.skipif(not ZIP.exists(), reason="wind-tunnel data not fetched")
 def test_real_inventory_matches_what_inspection_found():
+    assert len(inventory(ZIP, skip_empty=False)) == 18150
     inv = inventory(ZIP)
-    assert len(inv) == 18150
+    assert len(inv) == 18150 - 228, "the 228 empty stubs are dropped by default"
     assert {r.position for r in inv} == {1, 2, 3, 4, 5, 6}
     assert {r.fan for r in inv} == {0, 60, 100}
