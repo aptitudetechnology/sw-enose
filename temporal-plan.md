@@ -156,3 +156,44 @@ holding out a whole position (0.22 vs 0.36). **Question 2 is therefore re-based 
 decoding**: temporal stages against their cascaded filter (the generic "emphasise change"
 control), clean-air level as the leak floor, then generalisation across fan speeds. Notes:
 `reports/Schmuker-2016-plume-structure-notes.md`.
+
+## Question 2 answered: depression loses to a one-pole high-pass (17 Nov 2026)
+
+`sw_enose/temporal.py`, `demo_windtunnel_temporal.py`. 1,195 recordings at 6.0 V, fan 000,
+board 5, sensors 2-8. Every front end gets the same input (100 Hz, fractional response rising
+with gas, common Gaussian smoothing) and is followed by the same bout detection and the same
+regression of distance on bout count. Only the middle stage varies. Chance 0.45 m.
+
+| front end | 5-fold | leave-position-out | clean-air bouts |
+|---|---|---|---|
+| none (smoothed response only) | 0.241 | 0.267 | 0.432 |
+| Schmuker diff + EWMA 0.4 s | 0.193 | 0.218 | 0.418 |
+| **generic high-pass, tau 0.4 s** | **0.187** | **0.213** | 0.420 |
+| generic high-pass, tau 2 s | 0.216 | 0.240 | 0.419 |
+| depression, scale 10 Hz | 0.337 | 0.397 | 0.431 |
+| depression, scale 30 Hz | 0.340 | 0.399 | 0.430 |
+| depression, scale 100 Hz | 0.343 | 0.403 | 0.427 |
+| depression, scale 300 Hz | 0.343 | 0.405 | 0.425 |
+| leak floor: clean-air level | 0.303 | 0.364 | |
+
+- **The engineered side reproduces.** Schmuker's cascade 0.193 m against 0.189 m in
+  `demo_windtunnel_bouts.py`. A plain one-pole high-pass equals it, so the published cascade's
+  extra structure buys nothing here.
+- **Depression fails rule 1 by a wide margin and is worse than no front end at all**
+  (0.397 vs 0.267 m, leave-one-position-out), across a 30-fold sweep of its one free parameter.
+  Rule 2's deliberate generosity (tuning on the test data) was not needed.
+- **Mechanism, measured not asserted:** depression is a gain control, dividing by recent input,
+  so it suppresses the response most where input is strongest, near the source. Median bout
+  amplitude L1/L5 is 14.3x under the high-pass but **0.5x** under depression: the near-far
+  contrast is not merely compressed but inverted.
+- **Negative control passes:** clean-air bout counts predict distance at 0.42-0.43 against
+  chance 0.45 for every front end. Schmuker's result does not ride on the session leak either,
+  which `reports/Schmuker-2016-plume-structure-notes.md` had left UNTESTED.
+- **Scope:** this is about intensity-dependent decoding. It is not evidence against
+  normalisation for *identity* tasks, where this project keeps finding it helps. The two tasks
+  want opposite things from the same stage, which is itself the most useful thing learned here.
+
+A bug worth recording: the first run clipped the response at zero (a firing rate cannot be
+negative), which flattened the clean-air fluctuation that sets the bout threshold and put every
+front end at chance, Schmuker's included. The reproduced baseline is what exposed it. Clipping
+now happens inside the firing-rate model, after a spontaneous rate is added.

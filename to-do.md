@@ -264,9 +264,14 @@ comparison.
 - [x] **Wind-tunnel controls** (`demo_windtunnel_*.py`, `temporal-plan.md`): the clean-air window
   names the gas (0.71-0.79 held-out days, ~0.90 within two-gas days). A setup change at each gas
   switch, not recorded in the files. Early-recognition tests here are confounded.
-- [ ] Wind tunnel, question 2: train at some positions / fan speeds, test at others, static
-  features first, then the temporal stages against a generic high-pass control.
-- [ ] Build `sw_enose/temporal.py` (baseline, depression, adaptation, Olsen per time step).
+- [x] **Built `sw_enose/temporal.py`** and **answered wind-tunnel question 2**
+  (`demo_windtunnel_temporal.py`, table in `temporal-plan.md`): on distance decoding a one-pole
+  high-pass (0.213 m, leave-position-out) matches Schmuker's cascade (0.218) and beats synaptic
+  depression (0.397), which is worse than no front end (0.267). Depression is a gain control and
+  inverts the near-far amplitude contrast (0.5x vs 14.3x). Clean-air controls near chance.
+- [ ] Adaptation and Olsen-per-timestep are implemented but untested on this task; expected to
+  behave like depression (both are gain control) but that is a prediction, not a result.
+- [ ] Remaining part of question 2: generalisation across fan speeds and heater voltages.
 
 
 ## Breath sulfur gases (17 Nov 2026)

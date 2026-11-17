@@ -516,6 +516,25 @@ the defensible figure is the **+0.23 gain over that matched control**. Gas ident
 by the pattern across the four sensors rather than by response size, and Olsen normalisation
 again ties generic log-then-L2. This is lab air at 2-25 ppm, not breath at sub-ppm levels.
 
+## Time-varying stages tested, and they lose (17 Nov 2026)
+
+The wind-tunnel milestone's first question (does a change-emphasising stage recognise a gas
+*earlier*?) is unanswerable on this dataset, because the clean-air window before each release
+already names the gas. It was re-based on source-distance decoding, which Schmuker et al. 2016
+showed works here and which this project reproduced. On that task, with every other step held
+identical, **a plain one-pole high-pass filter (0.213 m) matches the published cascaded filter
+(0.218 m) and beats the biomimetic stage, short-term synaptic depression (0.397 m), which is
+worse than using no front end at all (0.267 m)**; chance is 0.45 m. That holds across a 30-fold
+sweep of depression's one free parameter, tuned in its own favour.
+
+The reason was measured rather than assumed. Depression is a gain control: it divides by recent
+input, so it suppresses the response most where the input is strongest, which is nearest the
+source. Median bout amplitude between the nearest and farthest positions is 14.3x under the
+high-pass and 0.5x under depression, so the near-far contrast is inverted, not just reduced.
+This does not argue against normalisation for *identity* tasks, where it has helped throughout
+this project. Identity wants intensity discarded; distance needs it kept. That trade-off is the
+most transferable thing the milestone produced. See `temporal-plan.md`.
+
 ## Not done yet
 
 Published human detection thresholds in air for C3-C10, which is the next piece and the one the
