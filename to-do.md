@@ -336,3 +336,31 @@ copper-dependent thiol responses), being sought by the user.
   these gases; the perception layer is not.
 - [ ] Testable prediction now on the table: perceived malodour intensity should track
   threshold-normalised concentration rather than raw ppb or total VSC.
+
+## Modelling receptor responses: step 1 done (17 Nov 2026)
+
+Third route to receptor data that nobody has measured, after descriptor fitting and QM/MM both
+failed. `sw_enose/m2or_matrix.py`, `demo_m2or_baseline.py`.
+
+- M2OR's **EC50** subset is too sparse to learn from: 129 unique pairs, 47 receptors x 69
+  odorants, 4% density. Abandoned as a training set.
+- M2OR's **screening** subset is usable: 24,735 pairs, 1,020 receptors x 180 odorants, 13.5%
+  dense, 4.0% responsive. The question becomes binary (does this receptor respond at all?),
+  which is weaker than an EC50 but is what the data supports.
+- [x] **Chemistry-free baselines measured first**, under three pre-registered splits:
+
+  | split | best chemistry-free AUC | what it means |
+  |---|---|---|
+  | random pairs | 0.867 | flatters any model; the wrong test |
+  | **unseen odorants** | **0.712** | the honest test; the bar chemistry must beat |
+  | unseen receptors | 0.772 | |
+
+  Receptor tuning breadth alone reaches 0.712 on unseen odorants. **A descriptor model must
+  beat that to have learned anything about molecules.**
+- [ ] Step 2: resolve structures for the 180 odorants (InChIKeys present, no SMILES, CID for
+  only 53), compute descriptors with RDKit (now installed in the venv), and test against the
+  0.712 bar on the unseen-odorant split.
+- [ ] Step 3, only if step 2 clears the bar: use it to extend receptor coverage, carrying the
+  held-out error as the stated uncertainty, labelled synthetic throughout.
+- Caveat already known: the "Responsive" flag pools assays, concentrations and thresholds, so
+  it is a noisier label than an EC50 and that pooling is not modelled.
