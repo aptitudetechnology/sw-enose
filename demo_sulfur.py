@@ -148,6 +148,8 @@ Reading it:
    the four sensors rather than by how strongly they respond.
  - Rule 4: Olsen and log-then-L2 land within the fold-to-fold spread of each other, as on the
    drift data. The biomimetic form again adds nothing a generic compression does not.
-Limits no classifier can fix: two of the three breath gases (no dimethyl sulfide), 2-25 ppm
-rather than the sub-ppm range of breath, lab air rather than breath, four sensors whose models
-are not stated, and outputs already calibrated to ppm by someone else.""")
+Limits no classifier can fix: two of the three breath gases (no dimethyl sulfide), lab air
+rather than breath, four sensors whose models are not stated, outputs already calibrated to ppm
+by someone else, and above all the concentration range. Breath holds these gases at 5-1,500 ppb
+(`data/breath_vsc/`); 2-25 ppm is 18-250x above the diagnostic cutoffs even at its lower bound.
+This is a gas-discrimination result, not a breath-meter result.""")

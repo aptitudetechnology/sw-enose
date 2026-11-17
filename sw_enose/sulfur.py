@@ -5,7 +5,9 @@ gas classification. Mid Sweden University, doi 10.5878/7zs8-5611, CC BY 4.0. Fet
 `scripts/fetch_miun_sulfur.sh` into data/miun_sulfur/ (gitignored).
 
 Two of the three gases of oral malodour; the third, dimethyl sulfide, is not in it. These are
-lab exposures in air, not breath, and at 2-25 ppm, far above breath levels.
+lab exposures in air, not breath, and at 2-25 ppm. Real breath holds these gases at 5-1,500 ppb
+(`data/breath_vsc/`), so this dataset sits one to three orders of magnitude above the clinical
+range and nothing measured on it transfers to breath without that caveat.
 
 Verified from the file (17 Nov 2026), not from the record:
   - 654,440 rows at 1 Hz, one continuous timeline (no gaps, no duplicate stamps).

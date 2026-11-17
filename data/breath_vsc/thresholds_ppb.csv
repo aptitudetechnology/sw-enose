@@ -1,0 +1,10 @@
+# Human breath volatile sulfur compounds, concentrations in ppb (nmol/mol) in mouth air.
+# From sources/OralChroma-Breath-VSC-Concentrations.md (deep research, 17 Nov 2026), audited in
+# sources/AUDIT_OralChroma-Breath-VSC-Concentrations.md. Measured by OralChroma portable gas
+# chromatography (Nissha FIS CHM-1/CHM-2) unless noted. provenance: measured unless stated.
+# The ppb<->ng/10mL conversion was recomputed independently and is exact (see the audit).
+compound,formula,mw_g_per_mol,cutoff_standard_ppb,cutoff_leuven_roc_ppb,clinical_max_ppb,ppb_per_ng_per_10ml_37c,main_source_in_body
+hydrogen sulfide,H2S,34.08,112,26.5-30.5,1025,74.68,tongue dorsum
+methyl mercaptan,CH3SH,48.11,26,6.5-10.5,430,52.90,periodontal pockets
+dimethyl sulfide,(CH3)2S,62.13,8,2.0-7.5,679,40.96,blood-borne (extra-oral)
+total VSC,,,150,,1367,,

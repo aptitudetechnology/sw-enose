@@ -289,8 +289,9 @@ copper-dependent thiol responses), being sought by the user.
   sensors respond to both gases (H2S more strongly). Gases run in blocks (11 switches between
   CH3SH and H2S), so splits must hold out whole exposures, preferably blocks. Some rows
   labelled air carry a non-zero true concentration (up to 4 ppm), to be checked.
-- Limits: no dimethyl sulfide; no breath; 2-25 ppm is far above typical breath levels (sub-ppm,
-  from memory, to be sourced); sensors pre-calibrated to ppm, so not raw transducer signals.
+- Limits: no dimethyl sulfide; no breath; **2-25 ppm is 18-250x above the diagnostic cutoffs**
+  (now sourced: `data/breath_vsc/`, breath runs 5-1,500 ppb); sensors pre-calibrated to ppm, so
+  not raw transducer signals.
 - [x] **Ran the CH3SH vs H2S test** (`demo_sulfur.py`, `sw_enose/sulfur.py`), leave-one-
   block-pair-out, balanced accuracy, chance 0.50. Best 0.85 (raw peak, 5-NN); best paired gain
   over the matched clean-air control +0.23. Concentration and humidity are at chance, so the
@@ -313,3 +314,14 @@ copper-dependent thiol responses), being sought by the user.
 - [ ] Methanethiol: a measured dose-response is the only route. Email Zhuang / Block asking
   whether a methanethiol dose series on OR2T11 exists. Copper in nasal mucus would still be an
   unmeasured model input.
+
+## Breath concentrations sourced (17 Nov 2026)
+
+- [x] **Deep research on OralChroma halitosis studies** (owner-run; `sources/OralChroma-Breath-
+  VSC-Concentrations.md`, audited in `sources/AUDIT_...`, data in `data/breath_vsc/`). Breath
+  VSCs run 5-1,500 ppb; cutoffs 112 / 26 / 8 ppb. Its unit arithmetic was recomputed here and
+  is exact. **The Hussain dataset is not breath-relevant**; wording corrected everywhere.
+- [ ] Find a sensor dataset in the 5-1,500 ppb range, or accept that the sensor route is also
+  unvalidated for breath. None found so far.
+- [ ] Consider the ratio-based diagnostic (CH3SH:H2S > 3:1 for periodontitis) as the actual
+  target a breath front end should reproduce, rather than gas identity alone.

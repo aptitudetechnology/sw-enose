@@ -514,7 +514,16 @@ are distinguishable at 0.85 balanced accuracy (chance 0.50), held out by block. 
 window before each exposure already scores up to 0.64, a weak form of the wind-tunnel leak, so
 the defensible figure is the **+0.23 gain over that matched control**. Gas identity is carried
 by the pattern across the four sensors rather than by response size, and Olsen normalisation
-again ties generic log-then-L2. This is lab air at 2-25 ppm, not breath at sub-ppm levels.
+again ties generic log-then-L2.
+
+**This is not a breath result, and the gap is now measured rather than guessed.** Breath VSCs
+run at 5-1,500 ppb, with diagnostic cutoffs of 112 / 26 / 8 ppb for H2S / CH3SH / DMS
+(`data/breath_vsc/`, from OralChroma gas-chromatography studies). The dataset's 2-25 ppm is
+18-250x above those cutoffs at its *lower* bound, and above the measuring range of the clinical
+instrument throughout. So a breath front end would have to work three orders of magnitude below
+anything tested here, and no public sensor dataset in that range has been found. One detail
+from the clinical side matches our sensor finding: halitosis is distinguished by the *ratio*
+between the gases (CH3SH:H2S above 3:1 suggests periodontitis), not by absolute level.
 
 ## Time-varying stages tested, and they lose (17 Nov 2026)
 
