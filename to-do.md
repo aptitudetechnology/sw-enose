@@ -329,3 +329,10 @@ copper-dependent thiol responses), being sought by the user.
   unvalidated for breath. None found so far.
 - [ ] Consider the ratio-based diagnostic (CH3SH:H2S > 3:1 for periodontitis) as the actual
   target a breath front end should reproduce, rather than gas identity alone.
+- [x] **Perceptual layer built for all three gases** (`demo_breath_perception.py`,
+  `data/thresholds/sulfur_thresholds.csv`): Nagata's measured detection thresholds are 0.41 /
+  0.07 / 3.0 ppb for H2S / CH3SH / DMS. Verified by cross-check (its tert-butyl mercaptan
+  matches the figure Li et al. quote from Nagata exactly). The receptor layer is blocked for
+  these gases; the perception layer is not.
+- [ ] Testable prediction now on the table: perceived malodour intensity should track
+  threshold-normalised concentration rather than raw ppb or total VSC.

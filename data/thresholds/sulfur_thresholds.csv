@@ -1,0 +1,22 @@
+# Measured human odour DETECTION thresholds for sulfur compounds, as printed.
+# Source: Nagata Y, "Measurement of Odor Threshold by Triangle Odor Bag Method", in Odor
+# Measurement Review, Japan Ministry of the Environment, Table 2 (p. 122 of
+# https://www.env.go.jp/content/900450144.pdf, fetched and read 17 Nov 2026). Values printed in
+# ppm (v/v); the ppb column is this project's arithmetic, not the source's.
+# Verified: the table's tert-butyl mercaptan (0.000029 ppm = 0.029 ppb) matches the figure Li et
+# al. 2016 quote from Nagata exactly, confirming the table was read correctly.
+# Method: triangle odour bag method. provenance: measured.
+# Caveat: a single panel, no spread given per compound, and the project's acid work found Nagata
+# values scatter by about 1.9 log units against analytically verified thresholds, so treat these
+# as order-of-magnitude.
+odorant,formula,cas,threshold_ppm_as_printed,threshold_ppb
+hydrogen sulfide,H2S,7783-06-4,0.00041,0.41
+methyl mercaptan,CH3SH,74-93-1,7e-05,0.07
+dimethyl sulfide,(CH3)2S,75-18-3,0.003,3
+dimethyl disulfide,(CH3)2S2,624-92-0,0.0022,2.2
+ethanethiol,C2H5SH,75-08-1,8.7e-06,0.0087
+2-methyl-2-propanethiol,(CH3)3CSH,75-66-1,2.9e-05,0.029
+propane-1-thiol,C3H7SH,107-03-9,1.3e-05,0.013
+propane-2-thiol,C3H7SH,75-33-2,6e-06,0.006
+butane-1-thiol,C4H9SH,109-79-5,2.8e-06,0.0028
+carbon disulfide,CS2,75-15-0,0.21,210

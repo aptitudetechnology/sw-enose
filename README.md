@@ -515,7 +515,15 @@ Nine have a measured EC50 in the same paper, and **the calculation does not orde
 measurements** (Pearson +0.27, p = 0.48). It also scores hydrogen sulfide as binding more
 strongly than two compounds that do respond, while H2S produces no response at all. Binding
 energy is not potency, because an EC50 also depends on how binding becomes signalling. The
-model therefore keeps refusing all three gases.
+model therefore keeps refusing all three gases **at the receptor layer**.
+
+That is one layer, not the model. Perception has measured inputs for all three: Nagata's
+triangle-odour-bag detection thresholds are 0.41, 0.07 and 3.0 ppb for H2S, methanethiol and
+dimethyl sulfide (`demo_breath_perception.py`). In those units every gas in healthy breath
+already sits 10-400x above detection, so halitosis is a matter of degree rather than of
+becoming perceptible; and the three are weighted very unevenly, with the dimethyl sulfide
+cutoff only 3x its threshold against 273x and 371x for the others. An instrument therefore
+needs its best sensitivity exactly where the nose is worst. None of that needed a receptor.
 
 A sensor front end does not need receptors. On a public 4-sensor dataset covering two of the
 three gases (`demo_sulfur.py`; Hussain 2023, CC BY 4.0), methyl mercaptan and hydrogen sulfide
