@@ -362,9 +362,13 @@ failed. `sw_enose/m2or_matrix.py`, `demo_m2or_baseline.py`.
   +0.03 on a scaffold split. Prior stated as against passing: only **180 distinct molecules**
   carry the chemistry signal (~144 per training fold), so this is a small-sample QSAR problem
   behind a large-sample facade.
-- [ ] Step 2: resolve the 180 InChIKeys to structures (external chemical-database lookup),
-  commit the table with provenance, compute <=20 capped RDKit descriptors, run the two splits.
-- [ ] Step 3, only if step 2 clears the bar: breath gases as a hypothesis generator, and
-  extend receptor coverage with the held-out error carried as uncertainty, labelled synthetic.
+- [x] **Step 2 run, and it FAILED** (`demo_m2or_chem.py`, outcome in
+  `receptor-prediction-plan.md`). Best gain over the chemistry-free floor is +0.011 against a
+  +0.05 bar, falling to +0.003 under the scaffold split. A third model able to learn
+  receptor-specific chemistry, added after the first two failed, did worse than both.
+  **Route closed**; step 3 does not happen.
+- Note for anyone repeating the structure lookup: PubChem does not return rows in request
+  order. Zipping the response against the request scrambles the table silently; ask for the
+  InChIKey back as a property and key on it. Caught here only by round-tripping every SMILES.
 - Caveat already known: the "Responsive" flag pools assays, concentrations and thresholds, so
   it is a noisier label than an EC50 and that pooling is not modelled.

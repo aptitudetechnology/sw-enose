@@ -118,3 +118,43 @@ against passing**. The most likely informative outcome is a small gain that fail
 test, which would mean the model recognises near neighbours rather than learning chemistry.
 That is still worth measuring, because it bounds how far public screening data can take a
 software-only nose.
+
+## Outcome: failed, route closed (17 Nov 2026)
+
+`sw_enose/chem.py`, `demo_m2or_chem.py`. All 180 structures resolved from PubChem and committed
+(`data/m2or/odorant_structures.csv`); every SMILES round-trips to the InChIKey it was requested
+for. 20 capped descriptors, 37 Bemis-Murcko scaffold groups.
+
+Gain in ROC AUC over the chemistry-free floor, paired on the same folds:
+
+| model | held-out odorants | folds up | held-out scaffolds | verdict |
+|---|---|---|---|---|
+| logistic | −0.027 | 1/5 | −0.051 | FAIL |
+| gradient boosting | +0.011 | 4/5 | +0.003 | FAIL |
+| gradient boosting + agonist profile | −0.008 | 2/5 | −0.033 | FAIL |
+
+The bar was +0.05 on held-out odorants, positive in at least 4 of 5 folds, and +0.03 on
+scaffolds. Nothing comes close: the best gain is +0.011, a fifth of what was required, and it
+falls to +0.003 once structurally similar molecules are held out together.
+
+The third model was added **after** the first two failed, and is declared as such in the demo.
+The first two could not express the hypothesis at stake, since a receptor was represented only
+by a scalar response rate and so could not prefer particular kinds of molecule. The third gave
+each receptor the mean descriptor profile of its training-fold agonists and the similarity of
+the test molecule to it. **It did worse than the plain model and worse than the floor.** Adding
+a third attempt makes a lucky pass easier, so this strengthens rather than weakens the negative.
+
+**Route closed.** Receptor coverage cannot be extended by modelling on current public data.
+With three independent routes now tested and failed -- fitting related EC50s, QM/MM binding
+energies, and descriptor models over 24,735 screening pairs -- the conclusion is not about any
+one method. The binding data is the ceiling, and the way past it is measurement.
+
+Why it fails is visible in the numbers already recorded: the 24,735 pairs rest on 180 distinct
+molecules, which reduce to 37 scaffold groups, 92 of the molecules sharing the single acyclic
+group. That is the real sample size for learning chemistry, and it is too small for a problem
+where each of 1,020 receptors has its own preferences.
+
+What survives: the chemistry-free floor itself is a usable and honest predictor (AUC about
+0.75), and it says something real, that how broadly tuned a receptor is predicts its responses
+better than anything about the molecule. That is worth stating, and it is not what one would
+assume.

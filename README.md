@@ -561,6 +561,34 @@ This does not argue against normalisation for *identity* tasks, where it has hel
 this project. Identity wants intensity discarded; distance needs it kept. That trade-off is the
 most transferable thing the milestone produced. See `temporal-plan.md`.
 
+## Can a model supply the receptor data we lack? Three routes, all closed (17 Nov 2026)
+
+Receptor coverage is this project's ceiling, so it is worth knowing whether a model can extend
+it. Three independent routes were tested, each against a bar fixed beforehand, and all three
+failed.
+
+1. **Fit the measured EC50s of related compounds.** Predicting ethanethiol from the C3-C5
+   thiols is 3-15x off, because potency rises with size over C3-C5 and ethanethiol breaks the
+   trend (`demo_or2t11_ec50.py`).
+2. **Physics.** Li et al.'s own QM/MM binding energies do not order their own nine measured
+   EC50s (Pearson +0.27, p = 0.48), and rank hydrogen sulfide as binding more strongly than two
+   compounds that respond, while it does not respond at all.
+3. **Statistics over all the published screening data.** M2OR's 24,735 human
+   receptor-odorant pairs support a binary question (does this receptor respond?), and
+   `receptor-prediction-plan.md` fixed the bar before any chemistry was tried: beat the
+   chemistry-free floor by +0.05 AUC on held-out molecules and +0.03 on held-out scaffolds.
+   The best of three models gained **+0.011**, falling to +0.003 on scaffolds
+   (`demo_m2or_chem.py`). The third model, which could learn receptor-specific chemistry and
+   was added after the other two failed, did worse than both.
+
+Route 3 fails for a reason the headline count hides: those 24,735 pairs rest on only **180
+distinct molecules**, in 37 scaffold groups, and 1,020 receptors each have their own
+preferences. That is the real sample size, and it is too small.
+
+One positive result survives. The chemistry-free floor is itself a decent predictor (AUC about
+0.75): **how broadly tuned a receptor is predicts its responses better than anything about the
+molecule does.** The binding data is the ceiling, and the way past it is measurement.
+
 ## Not done yet
 
 Published human detection thresholds in air for C3-C10, which is the next piece and the one the
