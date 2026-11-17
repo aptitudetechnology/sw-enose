@@ -72,8 +72,16 @@ Could not, ever, on this data:
 breadth already gives?**
 
 Scored on the **held-out-odorant** split, where whole molecules are unseen and the per-odorant
-rate is unavailable by construction. The chemistry-free floor there is **AUC 0.712** (receptor
-rate alone), measured in step 1.
+rate is unavailable by construction. The chemistry-free floor there is the receptor rate alone.
+
+> **Corrected 17 Nov 2026 after an audit from sw-qsor.** This sentence originally gave the
+> floor as AUC 0.712. That number is the *pooled* out-of-fold AUC from step 1's own split, and
+> is not the quantity the verdict uses. The verdict compares per-fold AUCs, where the floor on
+> this plan's split is 0.718 / 0.759 / 0.812 / 0.768 / 0.896, **mean 0.791**. Pooling biases
+> the floor down by about 0.04, because each fold's receptor rates come from different training
+> data and pooling turns those offsets into spurious ranking. The verdict is unaffected: the
+> comparison was paired per fold throughout, and the bar it had to clear was therefore higher
+> than the documentation stated, not lower.
 
 A descriptor model **passes** only if, against that same floor on the same folds:
 - mean ROC AUC gain is **at least +0.05**, and
@@ -199,3 +207,26 @@ parameter-free neighbour lookup fails here as badly as a forest does.
 This strengthens the closure rather than weakening it, and it says what more data would have
 to look like: not more molecules, but **more positives per receptor** -- that is, more
 deorphanised receptors, which is exactly the measurement that is missing.
+
+## Audit from sw-qsor (17 Nov 2026)
+
+`reports/sw-qsor-audit-m2or-splits.md`, written by the sibling project against commit `a66e396`.
+All three findings were reproduced here independently before being recorded.
+
+| # | Finding | Effect on the verdict |
+|---|---|---|
+| 1 | The held-out-odorant split leaks analogues: median nearest-neighbour similarity across folds 0.62, 46.1% at >= 0.7, and **31.1% with an identical radius-2 fingerprint** (homologous series, plus four stereoisomer pairs including the carvones) | None. The leak makes the split *generous* to a structure model, which could win by recognising a near-duplicate. The models failed anyway. |
+| 2 | The scaffold split is badly unbalanced: folds of **7, 11, 42, 3 and 117** molecules, because 92 of 180 are acyclic and share one Murcko group | None, but the scaffold condition is not a balanced five-fold estimate and should not be read as one. |
+| 3 | The documented floor (0.712) is not the floor the verdict used (per-fold mean 0.791) | None; corrected above. |
+
+Findings 1 and 2 both mean the test was *easier* than intended, so they strengthen the
+closure rather than weakening it. Finding 2's remedy, similarity components at Tanimoto >= 0.70,
+was adopted in `demo_m2or_fingerprints.py` and gives 115 groups with the largest at 6%.
+
+**The audit's proposed new test had already been run.** It suggested a per-receptor neighbour
+lookup as "a cheap, sharp test of whether these 180 molecules carry *any* receptor signal in
+their structure", with the reading that failure would mean structure carries no usable receptor
+signal here. `demo_m2or_fingerprints.py` is that test: kNN-Tanimoto over each receptor's
+training molecules scores **-0.034 below the floor, 0 of 5 folds positive**, and below it on
+all three splits. By the audit's own stated reading, structure carries no usable receptor
+signal in this data.

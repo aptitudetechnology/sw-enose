@@ -2,8 +2,9 @@
 
 Project venv. The bar was fixed in `receptor-prediction-plan.md` before any of this was run:
 
-  Scored on the held-out-odorant split, against the chemistry-free floor of AUC 0.712
-  (receptor response rate alone), a descriptor model passes only if
+  Scored on the held-out-odorant split, against the chemistry-free floor (receptor response
+  rate alone; per-fold mean 0.791 on this split -- the 0.712 once written here was the pooled
+  figure from a different split and is not what the verdict uses), a model passes only if
     - mean ROC AUC gain is at least +0.05, and
     - the gain is positive in at least 4 of the 5 folds, and
     - it also passes a scaffold split (whole Bemis-Murcko groups held out) by at least +0.03.
