@@ -66,3 +66,35 @@ def scaffold(smiles):
     if m is None:
         return ""
     return MurckoScaffold.MurckoScaffoldSmiles(mol=m, includeChirality=False)
+
+
+# --- Added 17 Nov 2026 for the fingerprint follow-up to receptor-prediction-plan.md.
+# Settings copied from sw-qsor (sw_qsor/splits.py, sw_qsor/models.py) so that the two projects'
+# results are directly comparable: Morgan radius 2, 2048 bits, 10 nearest neighbours.
+MORGAN_RADIUS, MORGAN_BITS, TANIMOTO_K = 2, 2048, 10
+
+
+def morgan_fingerprints(smiles, radius=MORGAN_RADIUS, n_bits=MORGAN_BITS):
+    """Morgan fingerprints as RDKit bit vectors; None for anything that will not parse."""
+    from rdkit.Chem import rdFingerprintGenerator
+    gen = rdFingerprintGenerator.GetMorganGenerator(radius=radius, fpSize=n_bits)
+    out = []
+    for s in smiles:
+        m = Chem.MolFromSmiles(s)
+        out.append(None if m is None else gen.GetFingerprint(m))
+    return out
+
+
+def fingerprint_matrix(fps):
+    """Bit vectors as a dense (n, n_bits) uint8 array."""
+    from rdkit import DataStructs
+    out = np.zeros((len(fps), fps[0].GetNumBits()), dtype=np.uint8)
+    for i, fp in enumerate(fps):
+        DataStructs.ConvertToNumpyArray(fp, out[i])
+    return out
+
+
+def tanimoto(fp, others):
+    """Tanimoto similarity of one fingerprint against a list of them."""
+    from rdkit import DataStructs
+    return np.asarray(DataStructs.BulkTanimotoSimilarity(fp, list(others)))

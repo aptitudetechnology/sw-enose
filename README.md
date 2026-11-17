@@ -581,9 +581,21 @@ failed.
    (`demo_m2or_chem.py`). The third model, which could learn receptor-specific chemistry and
    was added after the other two failed, did worse than both.
 
-Route 3 fails for a reason the headline count hides: those 24,735 pairs rest on only **180
-distinct molecules**, in 37 scaffold groups, and 1,020 receptors each have their own
-preferences. That is the real sample size, and it is too small.
+Route 3 was later re-tested with the one method it had skipped: nearest-neighbour lookup on
+Morgan fingerprints, which the sibling project sw-qsor found hardest to beat on 4,981
+molecules, and which has no fitted parameters at all. It also fails, on every split
+(`demo_m2or_fingerprints.py`), so the closure now rests on the strongest baseline rather than
+the most convenient.
+
+That follow-up also **corrected the reason**. The failure was first attributed to the 24,735
+pairs resting on only 180 distinct molecules. True, but not the binding constraint: those
+molecules are if anything *closer* together than sw-qsor's (median nearest-neighbour similarity
+0.62 against 0.56). The real limit is that **the median receptor has zero known agonists** --
+719 of 1,020 have none at all, and in training a receptor has on average 0.77 positive
+examples, against roughly 40 for sw-qsor's smallest label. The task was never one
+structure-property relationship from 180 molecules; it was 1,020 relationships from under one
+positive example each. What would unblock it is not more molecules but **more deorphanised
+receptors**, which is precisely the measurement that does not exist.
 
 One positive result survives. The chemistry-free floor is itself a decent predictor (AUC about
 0.75): **how broadly tuned a receptor is predicts its responses better than anything about the

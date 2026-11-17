@@ -158,3 +158,44 @@ What survives: the chemistry-free floor itself is a usable and honest predictor 
 0.75), and it says something real, that how broadly tuned a receptor is predicts its responses
 better than anything about the molecule. That is worth stating, and it is not what one would
 assume.
+
+## Follow-up: the structural baseline this plan never ran (17 Nov 2026)
+
+`demo_m2or_fingerprints.py`. The sibling project sw-qsor found, on 4,981 molecules, that the
+model hardest to beat is **nearest-neighbour lookup on Morgan fingerprints** -- which has no
+fitted parameters, so the overfitting argument used here to exclude fingerprints does not apply
+to it. This plan therefore closed route 3 without running the simplest structural method.
+Running it now, against this plan's bar unchanged, on the same splits from the same seed:
+
+| model | held-out odorants | folds up | held-out scaffolds | similarity groups (secondary) |
+|---|---|---|---|---|
+| kNN-Tanimoto | −0.034 | 0/5 | −0.041 | −0.043 |
+| RF-Morgan | −0.107 | 0/5 | −0.210 | −0.122 |
+
+Both land **below** the chemistry-free floor on every split. The conclusion stands, now with the
+strongest available baseline tested rather than the most convenient. RF-Morgan doing worst of
+all vindicates this plan's original reason for capping descriptors: 2,048 bits on ~144
+training molecules overfits badly.
+
+### The diagnosis in README.md was wrong, and is corrected
+
+The failure was attributed to 180 distinct molecules in 37 scaffold groups. That is true but
+was not the binding constraint. Two measurements show it:
+
+1. **Molecular coverage is not the problem.** Nearest-neighbour similarity to the nearest
+   molecule in another fold has median **0.62** here against **0.56** in sw-qsor's GS+LF folds,
+   with 46% of molecules above 0.70. These molecules are if anything *closer* together than the
+   dataset where structural models work.
+2. **Positives per receptor is the problem.** Median positives per receptor: **0**. Mean 0.96.
+   **719 of 1,020 receptors (70%) have no known agonist at all.** In a 4/5 training split a
+   receptor has on average **0.77 positive examples**. sw-qsor's smallest label had about 40
+   positives in training and its largest 1,500.
+
+So the task was never "learn one structure-property relationship from 180 molecules". It was
+**1,020 separate relationships learned from under one positive example each**. No choice of
+features or model repairs a training set with a median of zero positives, which is why a
+parameter-free neighbour lookup fails here as badly as a forest does.
+
+This strengthens the closure rather than weakening it, and it says what more data would have
+to look like: not more molecules, but **more positives per receptor** -- that is, more
+deorphanised receptors, which is exactly the measurement that is missing.
