@@ -1,0 +1,120 @@
+# Plan: predicting receptor responses from molecular structure
+
+Written 17 Nov 2026, after step 1 (`demo_m2or_baseline.py`) and before any chemistry has been
+tried. Decision rules below are fixed now so that they cannot be adjusted to fit a result.
+
+## Is "modelling the biochemistry" more plausible than we thought?
+
+**For a different and weaker question, yes. For the question that was actually blocked, no.**
+Keeping these apart is the point of this document.
+
+What has **not** changed. Two routes to a missing EC50 were tested and both failed:
+
+| Route | Test | Result |
+|---|---|---|
+| Fit the measured EC50s of related compounds | Predict ethanethiol from the C3-C5 thiols | 3-15x off; potency rises with size over C3-C5 and ethanethiol breaks the trend |
+| Physics: QM/MM binding energy | Score Li et al.'s own calculation against their own 9 measured EC50s | Pearson +0.27 (p = 0.48); H2S computed to bind more strongly than two compounds that respond, while it does not respond at all |
+
+Nothing found since weakens either result. **Predicting potency remains ruled out**, and with
+it any computed EC50 for methanethiol.
+
+What **is** newly plausible is a different target. M2OR's screening subset supports a binary
+question -- does this receptor respond to this odorant at all? -- over 24,735 measured pairs.
+That is a real dataset with a well-posed test, which the EC50 subset (129 pairs, 4% dense) is
+not. Whether chemistry can actually answer it is still unknown: step 1 established only the bar.
+
+So the honest summary is that the *question* improved, not the odds on the original one.
+
+## What this could and could not deliver
+
+Could, if it clears the bar:
+- Extend receptor coverage, which this project has repeatedly found to be its ceiling, with a
+  stated held-out error and labelled `synthetic:` throughout.
+- Generate **candidate receptors to test** for the breath gases: run H2S and dimethyl sulfide
+  against all 1,020 receptors and see whether any is predicted responsive. That is a lead for
+  an experiment, never a substitute for one.
+
+Could not, ever, on this data:
+- An EC50 for anything. The labels are binary and pool different assays and concentrations.
+- An answer for methanethiol, which is already known to respond; what is missing there is
+  potency.
+- Anything about copper dependence, which no screening label records.
+
+## The data (verified 17 Nov 2026, `sw_enose/m2or_matrix.py`)
+
+- 24,735 unique (receptor, odorant) pairs, 1,020 receptors x 180 odorants, 13.5% dense, 4.0%
+  responsive. 272 conflicting pairs dropped.
+- **The governing number is 180, not 24,735.** The chemistry signal lives in distinct
+  molecules, and 5-fold held-out-odorant CV trains on about 144 of them. This is a small-sample
+  QSAR problem wearing a large-sample disguise, and it is the main risk to the whole plan.
+- Screens per molecule: median 7, range 1 to 808. 128 molecules have at least one responsive
+  receptor; 52 have none.
+- Structures are not in the file: InChIKeys for all 180, SMILES for none, PubChem CID for 53.
+
+## Pitfalls, named before they bite
+
+1. **The wrong split flatters everything.** Random pairs reach AUC 0.867 with no chemistry,
+   because receptor tuning breadth and odorant promiscuity are each strong predictors. Results
+   on that split are meaningless for this question and will not be reported as headline.
+2. **Near-duplicate molecules.** With 180 molecules, a random odorant split can put two
+   close analogues either side, and the model wins by recognising a neighbour rather than by
+   learning chemistry. Addressed by the scaffold split below.
+3. **Few molecules, many descriptors.** RDKit offers hundreds. With ~144 training molecules,
+   an unconstrained descriptor set will overfit. The descriptor count is capped in advance.
+4. **The label is noisy.** "Responsive" pools assays, concentrations and thresholds across
+   studies. It is weaker than an EC50 and that pooling is not modelled.
+5. **Class imbalance.** 4% responsive, so accuracy is useless; scored by ROC AUC and average
+   precision only.
+
+## The question, and the bar, fixed now
+
+**Does molecular structure predict which receptors respond, beyond what receptor tuning
+breadth already gives?**
+
+Scored on the **held-out-odorant** split, where whole molecules are unseen and the per-odorant
+rate is unavailable by construction. The chemistry-free floor there is **AUC 0.712** (receptor
+rate alone), measured in step 1.
+
+A descriptor model **passes** only if, against that same floor on the same folds:
+- mean ROC AUC gain is **at least +0.05**, and
+- the gain is positive in **at least 4 of the 5 folds**, and
+- it also passes the **scaffold split** (molecules grouped by Bemis-Murcko scaffold, whole
+  groups held out) with a mean gain at least +0.03.
+
+Anything less is reported as a failure and the route is closed, in the same way the QM/MM and
+descriptor-extrapolation routes were closed. No tuning after seeing the test score; any
+hyperparameter is chosen inside the training folds.
+
+## Architecture
+
+`sw_enose/chem.py`: resolve the 180 InChIKeys to structures, cache them in the repo as a small
+committed CSV with provenance (so the lookup happens once and the result is reviewable), and
+compute a **capped set of at most 20 interpretable RDKit descriptors** (molecular weight, logP,
+topological polar surface area, counts of heavy atoms, rotatable bonds, H-bond donors and
+acceptors, rings, and element counts including sulfur). Fingerprints are deliberately excluded
+at this stage: with 144 training molecules they would overfit and would not be interpretable.
+
+`demo_m2or_chem.py`: the model is a per-pair classifier over [receptor identity features,
+molecular descriptors]. Receptor identity enters only as its training-fold response rate, so
+the model cannot recover the floor's information twice. Classifiers as elsewhere in this
+project: logistic regression and gradient boosting, tuned inside the training folds only.
+
+## Order of work
+
+1. Resolve structures for the 180 odorants and commit the table with provenance. External
+   lookup of chemical identifiers only; no project information leaves the machine.
+2. Compute descriptors; sanity-check a few against known values (ethanethiol MW 62.14, etc.).
+3. Run the held-out-odorant and scaffold splits against the fixed bar. Report pass or fail.
+4. **Only if it passes:** apply it to the breath gases as a hypothesis generator, and consider
+   extending receptor coverage with the held-out error carried as uncertainty.
+5. If it fails: record the result, close the route, and say plainly that receptor coverage
+   cannot be extended by modelling on current public data.
+
+## Expected outcome
+
+Stated in advance so the result can be read honestly either way: with 144 training molecules,
+a noisy pooled label, and the strong chemistry-free floor already at 0.712, **the prior is
+against passing**. The most likely informative outcome is a small gain that fails the scaffold
+test, which would mean the model recognises near neighbours rather than learning chemistry.
+That is still worth measuring, because it bounds how far public screening data can take a
+software-only nose.

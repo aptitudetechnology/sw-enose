@@ -357,10 +357,14 @@ failed. `sw_enose/m2or_matrix.py`, `demo_m2or_baseline.py`.
 
   Receptor tuning breadth alone reaches 0.712 on unseen odorants. **A descriptor model must
   beat that to have learned anything about molecules.**
-- [ ] Step 2: resolve structures for the 180 odorants (InChIKeys present, no SMILES, CID for
-  only 53), compute descriptors with RDKit (now installed in the venv), and test against the
-  0.712 bar on the unseen-odorant split.
-- [ ] Step 3, only if step 2 clears the bar: use it to extend receptor coverage, carrying the
-  held-out error as the stated uncertainty, labelled synthetic throughout.
+- [x] **Plan written with the bar fixed in advance**: `receptor-prediction-plan.md`. Pass needs
+  +0.05 mean AUC over the 0.712 floor on held-out odorants, positive in 4 of 5 folds, plus
+  +0.03 on a scaffold split. Prior stated as against passing: only **180 distinct molecules**
+  carry the chemistry signal (~144 per training fold), so this is a small-sample QSAR problem
+  behind a large-sample facade.
+- [ ] Step 2: resolve the 180 InChIKeys to structures (external chemical-database lookup),
+  commit the table with provenance, compute <=20 capped RDKit descriptors, run the two splits.
+- [ ] Step 3, only if step 2 clears the bar: breath gases as a hypothesis generator, and
+  extend receptor coverage with the held-out error carried as uncertainty, labelled synthetic.
 - Caveat already known: the "Responsive" flag pools assays, concentrations and thresholds, so
   it is a noisier label than an EC50 and that pooling is not modelled.
