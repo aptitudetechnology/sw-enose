@@ -197,3 +197,27 @@ A bug worth recording: the first run clipped the response at zero (a firing rate
 negative), which flattened the clean-air fluctuation that sets the bout threshold and put every
 front end at chance, Schmuker's included. The reproduced baseline is what exposed it. Clipping
 now happens inside the firing-rate model, after a spontaneous rate is added.
+
+## Robustness check prompted by sw-qsor (17 Nov 2026)
+
+sw-qsor warned (`reports/sw-qsor-update-milestone-4.md`, section 4) that comparing against the
+*best of* several noisy baselines biases a margin, having measured a 0.03-0.04 AUC distortion
+in their own bar. The M2OR receptor work here is unaffected: its floor is a single quantity per
+fold. **The wind-tunnel demos are exposed**, because `best_over_sensors` takes the lowest RMSE
+over 7 sensors per gas, for every column including the leak floor.
+
+Recomputed under three selection schemes, leave-one-position-out:
+
+| front end | best of 7 | mean of 7 | sensor 3 alone |
+|---|---|---|---|
+| none | 0.267 | 0.350 | 0.296 |
+| Schmuker cascade | 0.218 | 0.306 | 0.280 |
+| **generic high-pass 0.4 s** | **0.213** | **0.302** | **0.277** |
+| high-pass 2 s | 0.240 | 0.323 | 0.291 |
+| depression (best of 4 scales) | 0.397 | 0.468 | 0.466 |
+| leak floor | 0.364 | 0.473 | 0.446 |
+
+Best-of-7 inflates every column by about 0.09, and the ordering is identical under all three.
+**The conclusion stands:** the one-pole high-pass leads, depression is far worse than no front
+end at all, and depression sits at or below the leak floor. The absolute numbers reported in
+this plan are optimistic by roughly 0.09 and should be read as such; the comparisons are not.

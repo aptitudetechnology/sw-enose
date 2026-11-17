@@ -508,6 +508,16 @@ measured EC50s in the same table and found it cannot: fitted models fail by 3-15
 compound that sits below its training range, because potency *rises* with size over C3-C5 while
 ethanethiol breaks the trend.
 
+There is a second, independent reason these three gases resist modelling, found by the sibling
+project sw-qsor and measured with the published weights of OpenPOM's odour network: **a molecule
+with one heavy atom has no bonds, so a message-passing network has nothing to pass.** Hydrogen
+sulfide and water receive identical predictions from it, both "odorless" at 0.92. The same limit
+appears in fingerprints: hydrogen sulfide sets 1 Morgan bit, methyl mercaptan 3 and dimethyl
+sulfide 4, below which Tanimoto similarity is meaningless. So these molecules sit under the
+resolution at which structural cheminformatics can represent a molecule at all, before any
+question of data quantity arises. Molecular weight still tells them apart, which is why the
+perceptual layer below works where the structural one cannot.
+
 Modelling the biochemistry from physics does not rescue it either, and that can be checked
 rather than argued. Li et al. built a homology model of the receptor, located two copper sites
 and confirmed them by mutagenesis, then computed QM/MM binding energies for eleven compounds.
