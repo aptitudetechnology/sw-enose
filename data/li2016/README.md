@@ -34,6 +34,25 @@ So a predicted EC50 for methanethiol would be an invention dressed as a calculat
 keeps refusing it. What is usable from Li et al. stays qualitative: methanethiol activates
 OR2T11 strongly at 300 uM with copper and not at all without it.
 
+## Does the published QM/MM calculation predict potency? No.
+
+Li et al. built a homology model of OR2T11, found two copper sites, confirmed them by
+mutagenesis, and computed QM/MM binding energies for 11 sulfur compounds (SI Table S4,
+transcribed in `demo_or2t11_ec50.py`). Nine of those also have a measured EC50 in Table S2, so
+the calculation can be scored against the measurement:
+
+- Correlation of binding energy with log10 EC50: Pearson +0.27 (p = 0.48), Spearman +0.18
+  (p = 0.64). Stronger binding should mean a lower EC50; it does not.
+- **Hydrogen sulfide is computed at -24.6 kcal/mol**, binding more strongly than
+  3-methylbutane-2-thiol (-12.8, EC50 28.2 uM) and 2-methylpropane-1-thiol (-22.2, EC50
+  9.1 uM), both of which respond. H2S produces no response at all. The calculation would have
+  predicted a working odorant.
+
+Binding energy is not potency: an EC50 from a cell assay also depends on how binding becomes
+signalling, which this calculation does not model. So neither route to a computed answer works
+for methanethiol, and modelling the biochemistry in software is not a way around the missing
+measurement.
+
 ## Caveats
 
 - Copper-free EC50s are all >100 uM: OR2T11 needs copper (or silver) to respond. How much copper

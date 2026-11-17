@@ -311,6 +311,10 @@ copper-dependent thiol responses), being sought by the user.
   Descriptor models reach 1.8x median in leave-one-out, but all fail by 3-15x on the one
   compound below its training range (ethanethiol), because EC50 rises with size over C3-C5
   while ethanethiol breaks the trend. The synthetic-stand-in option is therefore dropped.
+- [x] **Tested whether modelling the biochemistry could substitute** (`demo_or2t11_ec50.py`
+  part 3): Li et al.'s own QM/MM binding energies do not order their own measured EC50s
+  (Pearson +0.27, p = 0.48), and they rank H2S as binding more strongly than two compounds
+  that respond, though H2S does not respond at all. Physics-based prediction is ruled out too.
 - [ ] Methanethiol: a measured dose-response is the only route. Email Zhuang / Block asking
   whether a methanethiol dose series on OR2T11 exists. Copper in nasal mucus would still be an
   unmeasured model input.

@@ -111,3 +111,40 @@ carbon further down to methanethiol is unsupported. Any number produced this way
 invention dressed as a calculation. Methanethiol stays refused in the model; a measured
 dose-response is the only route. The usable facts remain qualitative: methanethiol activates
 OR2T11 strongly at 300 uM with copper, and not at all without it.""")
+
+
+# ------------------------------------------------------------------ 3 (added 17 Nov 2026)
+# "Could we model the biochemistry instead?" Li et al. already did, to a standard this project
+# could not match: a homology model of OR2T11, two copper sites confirmed by mutagenesis, and
+# QM/MM binding energies (SI Table S4). Those computed energies can be checked against the
+# measured EC50s in the same paper. Pairs transcribed from Tables S4 and S2.
+from scipy.stats import pearsonr, spearmanr
+
+QMMM = {"methanethiol": -30.3, "ethanethiol": -33.2, "propane-1-thiol": -34.3,
+        "propane-2-thiol": -34.4, "3-methylbutane-2-thiol": -12.8,
+        "2-methylpropane-2-thiol": -36.2, "2-methylpropane-1-thiol": -22.2,
+        "(methylthio)methanethiol": -30.4, "butane-2-thiol": -25.4,
+        "prop-2-ene-1-thiol": -28.1, "hydrogen sulfide": -24.6}
+
+paired = [(n, QMMM[n], ec50[list(name).index(n)]) for n in QMMM if n in list(name)]
+E = np.array([e for _, e, _ in paired])
+C = np.log10([c for _, _, c in paired])
+print(f"\n3. Does the published QM/MM calculation predict the measured EC50s? "
+      f"({len(paired)} compounds)")
+print(f"   {'compound':26s} {'QM/MM kcal/mol':>14s} {'measured EC50 uM':>17s}")
+for n, e, c in sorted(paired, key=lambda r: r[1]):
+    print(f"   {n:26s} {e:14.1f} {c:17.1f}")
+print(f"   Stronger binding should give a lower EC50, so these should correlate positively.")
+print(f"   Pearson r = {pearsonr(E, C)[0]:+.2f} (p = {pearsonr(E, C)[1]:.2f}), "
+      f"Spearman r = {spearmanr(E, C)[0]:+.2f} (p = {spearmanr(E, C)[1]:.2f})")
+print(f"""
+   And the decisive case: hydrogen sulfide is computed at {QMMM['hydrogen sulfide']:.1f} kcal/mol, binding
+   *more* strongly than 3-methylbutane-2-thiol ({QMMM['3-methylbutane-2-thiol']:.1f}, EC50 28.2 uM) and
+   2-methylpropane-1-thiol ({QMMM['2-methylpropane-1-thiol']:.1f}, EC50 9.1 uM), both of which do respond. H2S
+   produces no response at all. The calculation would have predicted a working odorant.
+
+Verdict on modelling the biochemistry: the authors' own state-of-the-art calculation, on their
+own receptor, does not order their own measurements. Binding energy is not potency: an EC50 in
+a cell assay also depends on how binding becomes signalling, which the calculation does not
+model. So the answer for methanethiol cannot be computed, either from the measured EC50s
+(part 2) or from physics (part 3). A measured dose-response is the only route.""")

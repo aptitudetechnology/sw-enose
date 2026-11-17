@@ -506,7 +506,16 @@ Methanethiol **does** activate OR2T11 with copper, but only one concentration wa
 there is no EC50. `demo_or2t11_ec50.py` tested whether one could be predicted from the 13
 measured EC50s in the same table and found it cannot: fitted models fail by 3-15x on the only
 compound that sits below its training range, because potency *rises* with size over C3-C5 while
-ethanethiol breaks the trend. The model therefore keeps refusing all three gases.
+ethanethiol breaks the trend.
+
+Modelling the biochemistry from physics does not rescue it either, and that can be checked
+rather than argued. Li et al. built a homology model of the receptor, located two copper sites
+and confirmed them by mutagenesis, then computed QM/MM binding energies for eleven compounds.
+Nine have a measured EC50 in the same paper, and **the calculation does not order the
+measurements** (Pearson +0.27, p = 0.48). It also scores hydrogen sulfide as binding more
+strongly than two compounds that do respond, while H2S produces no response at all. Binding
+energy is not potency, because an EC50 also depends on how binding becomes signalling. The
+model therefore keeps refusing all three gases.
 
 A sensor front end does not need receptors. On a public 4-sensor dataset covering two of the
 three gases (`demo_sulfur.py`; Hussain 2023, CC BY 4.0), methyl mercaptan and hydrogen sulfide
