@@ -213,7 +213,15 @@ comparison.
 - [ ] (largely moot for the spread test; still needed for absolute levels) Source the log P, pKa and human nasal mucus pH values needed for the mucus and ionisation
   corrections. The automated search was stopped by a safeguard in this session; try a fresh
   session or another model, or gather them by hand. Then re-run `demo_thresholds.py`.
-- [ ] Find measured thresholds for C3, C5, C7, C9 and C10 (Wise et al. 2007, Chem Senses 32:475,
+- [x] **Checked Abraham et al. 2012's 353-threshold compilation** (via Pyrfume, found through
+  sw-qsor; `scripts/fetch_abraham_thresholds.sh`, `data/thresholds/README.md`). Its units were
+  undocumented and the paper is paywalled, so they were established empirically: 58 compounds
+  match the Nagata table to three decimals, giving `Log (1/ODT)` = -log10(ODT in ppm).
+  **It does not fill the gap.** Its C3 and C5 entries are the Nagata values already held
+  (5.702 vs 5.7 ppb; 0.03698 vs 0.037), so they stay secondary; C7, C9 and C10 are absent.
+  Gains: the hand-transcribed sulfur values are independently confirmed, and 268 thresholds
+  are now machine-readable with CIDs, SMILES and Abraham solvation descriptors.
+- [ ] Still needed: analytically verified thresholds for C3, C5, C7, C9 and C10 (Wise et al. 2007, Chem Senses 32:475,
   measured C2–C8 by SPME-GC-MS, but only its abstract was reachable).
 - [ ] Revisit the air-to-mucus step. Scott 2014 and Kurtz 2004 show mucus takes up lipophilic
   odorants more than water does, by about tenfold at log P 3 (extrapolated). This matters most for
