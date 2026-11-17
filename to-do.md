@@ -294,5 +294,10 @@ copper-dependent thiol responses), being sought by the user.
 - [x] **Li 2016 SI read** (`data/li2016/`): no methanethiol EC50 (one dose, 300 uM: strong with
   copper, none without); H2S negative to 100-300 uM; dimethyl sulfide not tested. Table S2
   (13 thiols, EC50 with copper) transcribed.
-- [ ] Methanethiol: ask the authors for a dose series, or decide on a labelled synthetic
-  stand-in (ethanethiol). Copper in nasal mucus is an unmeasured model input.
+- [x] **Tested whether a methanethiol EC50 could be predicted** (`demo_or2t11_ec50.py`): no.
+  Descriptor models reach 1.8x median in leave-one-out, but all fail by 3-15x on the one
+  compound below its training range (ethanethiol), because EC50 rises with size over C3-C5
+  while ethanethiol breaks the trend. The synthetic-stand-in option is therefore dropped.
+- [ ] Methanethiol: a measured dose-response is the only route. Email Zhuang / Block asking
+  whether a methanethiol dose series on OR2T11 exists. Copper in nasal mucus would still be an
+  unmeasured model input.

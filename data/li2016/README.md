@@ -19,6 +19,21 @@ and its Supporting Information (ja6b06983_si_001.pdf). PDFs are in `sources/` (n
   or Figure S5 (dose-response to 100 uM, with or without Cu). Measured negative.
 - **Dimethyl sulfide**: not in the compound list (Table S1). Not tested.
 
+## Can a methanethiol EC50 be predicted from the 13 measured ones? No.
+
+`demo_or2t11_ec50.py` (17 Nov 2026), rules fixed before running. Leave-one-out over the 13
+values: the best descriptor model is 1.8x off at the median against 3.0x for predicting the
+geometric mean, worst case 7.4x. But methanethiol (1 carbon) lies below every compound
+measured, so the test that matters is extrapolation: train on the C3-C5 monothiols and predict
+ethanethiol (C2, measured 24.0 uM). Every model fails, by 3x to 15x. The reason is in the data:
+among the training monothiols EC50 *rises* with size (C3 4.2, C4 10.2, C5 28.2 uM geometric
+mean), so any fit predicts a smaller thiol to be more potent, while ethanethiol is in fact the
+second weakest at 24.0 uM. Across all 8 monothiols size explains nothing (r = +0.27).
+
+So a predicted EC50 for methanethiol would be an invention dressed as a calculation. The model
+keeps refusing it. What is usable from Li et al. stays qualitative: methanethiol activates
+OR2T11 strongly at 300 uM with copper and not at all without it.
+
 ## Caveats
 
 - Copper-free EC50s are all >100 uM: OR2T11 needs copper (or silver) to respond. How much copper
