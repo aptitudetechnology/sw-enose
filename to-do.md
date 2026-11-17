@@ -286,8 +286,15 @@ copper-dependent thiol responses), being sought by the user.
   labelled air carry a non-zero true concentration (up to 4 ppm), to be checked.
 - Limits: no dimethyl sulfide; no breath; 2-25 ppm is far above typical breath levels (sub-ppm,
   from memory, to be sourced); sensors pre-calibrated to ppm, so not raw transducer signals.
-- [ ] Decide whether to use it: a CH3SH vs H2S vs air test with exposure-held-out splits and a
-  pre-exposure negative control, as for the wind tunnel.
+- [x] **Ran the CH3SH vs H2S test** (`demo_sulfur.py`, `sw_enose/sulfur.py`), leave-one-
+  block-pair-out, balanced accuracy, chance 0.50. Best 0.85 (raw peak, 5-NN); best paired gain
+  over the matched clean-air control +0.23. Concentration and humidity are at chance, so the
+  design is sound on those. **The clean-air control is not at chance (up to 0.64)**: a weak
+  version of the wind-tunnel leak, so results are stated as the margin over it. Gas identity
+  lives in the pattern across the four sensors, not in response size. Olsen ties log-then-L2
+  again.
+- [ ] If this line continues: per-sensor analysis (which of the four separates the gases),
+  the air-vs-gas detection task, and whether the leak shrinks with a longer clean-air gap.
 - [x] **Read Li et al. 2016** (`reports/Li-2016-OR2T11-notes.md`): human OR2T11 responds to
   methanethiol with copper; does not respond to H2S (measured); DMS not named. EC50s are only in
   the Supporting Information.

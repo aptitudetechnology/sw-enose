@@ -497,6 +497,25 @@ pattern, for reasons the files do not record. An unbaselined snapshot during gas
 barely better than the leak (0.79). So this dataset cannot cleanly test "do time-based stages
 recognise a gas sooner"; generalisation across position and fan speed is the next test.
 
+## Breath sulfur gases: receptors blocked, sensors work (17 Nov 2026)
+
+The three gases of oral malodour cannot be modelled at receptor level from published data.
+Hydrogen sulfide produces **no response** in OR2T11, the one human receptor known to use copper
+to detect thiols (Li et al. 2016, measured). Dimethyl sulfide has never been tested on it.
+Methanethiol **does** activate OR2T11 with copper, but only one concentration was tested, so
+there is no EC50. `demo_or2t11_ec50.py` tested whether one could be predicted from the 13
+measured EC50s in the same table and found it cannot: fitted models fail by 3-15x on the only
+compound that sits below its training range, because potency *rises* with size over C3-C5 while
+ethanethiol breaks the trend. The model therefore keeps refusing all three gases.
+
+A sensor front end does not need receptors. On a public 4-sensor dataset covering two of the
+three gases (`demo_sulfur.py`; Hussain 2023, CC BY 4.0), methyl mercaptan and hydrogen sulfide
+are distinguishable at 0.85 balanced accuracy (chance 0.50), held out by block. The clean-air
+window before each exposure already scores up to 0.64, a weak form of the wind-tunnel leak, so
+the defensible figure is the **+0.23 gain over that matched control**. Gas identity is carried
+by the pattern across the four sensors rather than by response size, and Olsen normalisation
+again ties generic log-then-L2. This is lab air at 2-25 ppm, not breath at sub-ppm levels.
+
 ## Not done yet
 
 Published human detection thresholds in air for C3-C10, which is the next piece and the one the
