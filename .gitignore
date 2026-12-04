@@ -17,3 +17,6 @@ sources/ja6b06983_si_001.pdf
 data/schmuker2016/
 data/miun_sulfur/
 data/thresholds/abraham/
+# Vendor documentation: all rights reserved, kept locally only
+sw-ppb/*.pdf
+sw-ppb/sources/*.pdf
