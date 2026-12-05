@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Electronic Nose</title>
+<meta name="description" content="Fourteen small animations on what an electronic nose could one day do for personal health, what it can't do yet, and what our open software-defined e-nose suite actually found.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Pixelify+Sans:wght@400;600&display=swap">
+<style>
+/* Same layout and tokens as The Hygiene Trap: Mac menu bar, dashed chapter rules, 1-bit pictures in Mac windows. */
+:root{
+  --paper:#fbfbf8; --ink:#141414; --mute:#5b5b55; --wash:#eeeee8; --rule:#cfcfc6;
+  --r1:#5ebd3e; --r2:#ffb900; --r3:#f78200; --r4:#e23838; --r5:#973999; --r6:#009cdf;
+  --f-display:"Pixelify Sans","Chicago","Courier New",monospace;
+  --f-body:"Literata","New York",Georgia,serif;
+  --f-mono:"IBM Plex Mono",Monaco,ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --paper:#111110; --ink:#e9e7dc; --mute:#a5a398; --wash:#1d1d1b; --rule:#3a3a35; color-scheme:dark }
+}
+:root[data-theme="dark"]{ --paper:#111110; --ink:#e9e7dc; --mute:#a5a398; --wash:#1d1d1b; --rule:#3a3a35; color-scheme:dark }
+body{ background:var(--paper); color:var(--ink); font-family:var(--f-body); font-size:1.0625rem; line-height:1.65; margin:0 }
+a{ color:inherit; text-underline-offset:3px }
+.menubar{ display:flex; align-items:center; gap:1.4rem; padding:6px 16px; border-bottom:1px solid var(--ink); font-family:var(--f-display); font-size:15px; white-space:nowrap; overflow:hidden; background:var(--paper) }
+.stripes{ flex:none; width:13px; height:15px; background:linear-gradient(var(--r1) 0 16.66%,var(--r2) 0 33.33%,var(--r3) 0 50%,var(--r4) 0 66.66%,var(--r5) 0 83.33%,var(--r6) 0) }
+.mb-date{ margin-left:auto }
+@media (max-width:560px){ .mb-hide{ display:none } }
+.wrap{ max-width:42rem; margin:0 auto; padding-inline:16px }
+.hero{ padding-block:3.2rem 1.5rem }
+.eyebrow{ font-family:var(--f-display); font-size:.9rem; letter-spacing:.06em; text-transform:uppercase; color:var(--mute) }
+h1{ font-family:var(--f-display); font-weight:600; font-size:clamp(2.6rem,9vw,5rem); line-height:.98; margin:.4rem 0 1.2rem; text-wrap:balance; letter-spacing:-.01em }
+.dek{ font-size:1.2rem; line-height:1.55; margin:0; max-width:36rem }
+.toc{ list-style:none; padding:0; margin:2rem 0 0; display:grid; grid-template-columns:repeat(auto-fill,minmax(12rem,1fr)); gap:8px }
+.toc a{ display:flex; gap:.6rem; align-items:baseline; padding:.45rem .7rem; border:1px solid var(--ink); box-shadow:2px 2px 0 var(--ink); text-decoration:none; background:var(--paper) }
+.toc a:hover{ background:var(--ink); color:var(--paper) }
+.toc b{ font-family:var(--f-display); font-weight:400; font-size:.85rem; opacity:.7 }
+.chapter{ padding-block:2.6rem 1rem; border-top:1px dashed var(--rule) }
+h2{ font-family:var(--f-display); font-weight:600; font-size:clamp(1.7rem,4.6vw,2.3rem); line-height:1.1; margin:.25rem 0 1rem; text-wrap:balance }
+.prose p{ margin:0 0 1rem }
+.win{ border:1px solid var(--ink); box-shadow:2px 2px 0 var(--ink); background:var(--paper); min-width:0 }
+.win-bar{ position:relative; display:flex; justify-content:center; align-items:center; height:22px; border-bottom:1px solid var(--ink); padding:4px; background:repeating-linear-gradient(to bottom,var(--ink) 0 1px,transparent 1px 3px) }
+.win-bar .close{ position:absolute; left:10px; top:5px; width:11px; height:11px; border:1px solid var(--ink); background:var(--paper); box-shadow:0 0 0 2px var(--paper) }
+.win-title{ font-family:var(--f-display); font-size:14px; padding:0 .6rem; background:var(--paper); line-height:14px }
+.fig{ margin:1.6rem 0 1.8rem }
+.fig canvas{ display:block; width:100%; height:auto; aspect-ratio:320/200; image-rendering:pixelated; image-rendering:crisp-edges }
+.fig figcaption{ font-size:.9rem; font-style:italic; color:var(--mute); margin-top:.7rem; line-height:1.5 }
+.ctrl{ display:flex; flex-wrap:wrap; gap:.6rem 1.4rem; align-items:center; margin-top:1.4rem }
+.sound{ display:flex; gap:.5rem; align-items:center; font-size:.95rem }
+.sound input{ accent-color:var(--ink) }
+.mac-btn{ font-family:var(--f-display); font-size:.95rem; padding:.3rem .8rem; border:1px solid var(--ink); border-radius:9px; background:var(--paper); color:var(--ink); cursor:pointer; box-shadow:1px 1px 0 var(--ink) }
+.mac-btn:active{ background:var(--ink); color:var(--paper) }
+.vo{ display:flex; gap:.8rem; align-items:flex-start; margin-top:.7rem; padding:.55rem .7rem; border:1px solid var(--ink); box-shadow:2px 2px 0 var(--ink); background:var(--wash) }
+.vo-text{ margin:0; font-size:.95rem; line-height:1.5; min-height:3em }
+@media (max-width:560px){ .vo{ flex-direction:column } }
+.legend{ display:flex; flex-wrap:wrap; gap:8px; margin:1rem 0 0; padding:0; list-style:none; font-family:var(--f-display); font-size:1.05rem; font-weight:600; letter-spacing:.04em }
+.legend li{ border:2px solid var(--ink); padding:.2rem .7rem; background:var(--paper) }
+.legend .dark{ background:var(--wash); border-style:dashed }
+/* colour switch: label colours (always shown with the label's name) */
+.colour .legend .t-est{ background:#00BB00; color:#000 }
+.colour .legend .t-pla{ background:#0099FF; color:#000 }
+.colour .legend .t-unt{ background:#FFFF00; color:#000; border-style:solid }
+.legend-note{ font-size:.92rem; color:var(--mute); margin:.7rem 0 0 }
+.sources{ font-size:.92rem; color:var(--mute) }
+.sources li{ margin:0 0 .55rem }
+footer{ padding-block:2rem 3rem; color:var(--mute); font-size:.9rem }
+</style>
+</head>
+<body>
+<div class="menubar" aria-hidden="true">
+  <span class="stripes"></span><span>File</span><span>Edit</span><span>Breath</span><span class="mb-hide">Sensors</span>
+  <span class="mb-date">ownhealth.bio</span>
+</div>
+
+<header class="wrap hero">
+  <div class="eyebrow">A companion to <a href="../fridge-water.html">The Hygiene Trap</a> · fourteen short scenes</div>
+  <h1>The Electronic Nose</h1>
+  <p class="dek">Your nose adapts to your own smell until you stop noticing it, and the people around you may be too polite to say. A machine that reads chemistry doesn't get used to a smell, and it doesn't blush. <strong>Could it one day help with personal health?</strong> Here is what it could do, what it can't do yet, and what our open software-defined e-nose suite found when we tested the claims on public data.</p>
+  <ol class="toc">
+    <li><a href="#s1"><b>1</b> A nose made of sensors</a></li>
+    <li><a href="#s2"><b>2</b> Learning smells</a></li>
+    <li><a href="#s3"><b>3</b> Breath, read whole</a></li>
+    <li><a href="#s4"><b>4</b> The clinic's way</a></li>
+    <li><a href="#s5"><b>5</b> Inside the gut</a></li>
+    <li><a href="#s6"><b>6</b> A ring on the finger</a></li>
+    <li><a href="#s7"><b>7</b> Why not yet</a></li>
+    <li><a href="#s8"><b>8</b> Your own baseline</a></li>
+    <li><a href="#s9"><b>9</b> What would convince us</a></li>
+    <li><a href="#s10"><b>10</b> Testing in software</a></li>
+    <li><a href="#s11"><b>11</b> The biomimetic nose</a></li>
+    <li><a href="#s12"><b>12</b> Breath concentrations</a></li>
+    <li><a href="#s13"><b>13</b> Structure to smell</a></li>
+    <li><a href="#s14"><b>14</b> One nose at a time</a></li>
+  </ol>
+  <ul class="legend" aria-label="How to read the labels">
+    <li class="t-est">ESTABLISHED</li><li class="t-pla">PLAUSIBLE</li><li class="dark t-unt">UNTESTED</li>
+  </ul>
+  <p class="legend-note">Every picture ends with a label. <b>Established</b> means shown by the sources listed at the bottom. <b>Plausible</b> means it follows from what is known but hasn't been shown. <b>Untested</b> means nobody we found has tested it. None of this is medical advice, and no electronic nose is ready to diagnose anything at home.</p>
+  <div class="ctrl">
+    <label class="sound"><input type="checkbox" id="sound"> Sound effects</label>
+    <label class="sound"><input type="checkbox" id="colour"> Colour</label>
+    <label class="sound"><input type="checkbox" id="voice" checked> Voice</label>
+    <button type="button" class="mac-btn" id="tour">▶ Play narrated tour</button>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="chapter" id="s1">
+  <h2>A nose made of sensors</h2>
+  <div class="prose"><p>A human nose has hundreds of kinds of smell receptor. No single receptor names a smell. The pattern across all of them does. An electronic nose borrows that idea: a row of gas sensors, each reacting a little differently to the same air, and software that learns the patterns.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Six sensors, one smell print</span></div>
+      <canvas data-scene="sniff" width="320" height="200" role="img" aria-label="Coffee and orange give off gas that flows into a device with six sensors. Each sensor reads a different height for coffee than for orange, producing two different bar patterns called smell prints. A new coffee sample then produces a pattern that matches the coffee print. A banner says the idea was first proposed in 1982. Labels say established."></canvas>
+    </div>
+    <figcaption>The principle is established: it dates from 1982. Heights shown are illustrative.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s2">
+  <h2>Learning smells</h2>
+  <div class="prose"><p>To teach the software, you give it labelled samples. Each smell ends up in its own patch of the pattern map. In one 2026 laboratory study, a six-sensor array sorted five very different food odours with about 98 to 100% accuracy. Strong, distinct smells, in a controlled setting: <i>not</i> a health test.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Teaching and testing</span></div>
+      <canvas data-scene="learn" width="320" height="200" role="img" aria-label="A map fills with labelled dots in five patches for beer, cake, coffee, orange and wine. A new sample lands in the orange patch and is named orange. A table shows ten of ten correct for each of five smells, with the text about 98 to 100 percent, then a note that these were strong very different smells and not a health test."></canvas>
+    </div>
+    <figcaption>Established for that one task: five food odours, in one lab. The map and counts are redrawn illustratively.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s3">
+  <h2>Breath, read whole</h2>
+  <div class="prose"><p>Breath already carries chemistry from at least three places, and each has its own test that looks for one thing: sulfur gases from the mouth, hydrogen and methane from gut bacteria, alcohol from the blood. An electronic nose would read the whole mix as one pattern. That is plausible. It has not been shown for your health at home.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">One breath, three tests, or one pattern</span></div>
+      <canvas data-scene="breath" width="320" height="200" role="img" aria-label="A person exhales. Lines connect the mouth, gut and blood to labels for sulfur gases, hydrogen and methane, and alcohol. Three single-purpose devices each catch one kind of gas. Then an electronic nose appears and takes in the whole mix of gases at once and shows one pattern. Labels say established for the existing tests and plausible for the electronic nose."></canvas>
+    </div>
+    <figcaption>Single-purpose breath tests are established. Reading the whole mix to track health is plausible and untested at home.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s4">
+  <h2>The clinic's way</h2>
+  <div class="prose"><p>An electronic nose blends everything into one pattern. A clinic instrument takes the opposite approach: separate the gases first, then measure each. OralChroma, a portable gas chromatograph used in dental studies, takes a small breath sample in a syringe and, according to its maker, separates three sulfur gases (hydrogen sulfide, methyl mercaptan and dimethyl sulfide) in about four minutes. Independent checks note moderate correlation with human smell judges (r around 0.63 to 0.74) and occasional peak-integration errors from its built-in software, while within-person readings fluctuate with saliva flow, food and hygiene. Day-to-day longitudinal reliability in one person remains poorly characterised, and it is clinic equipment, not a home device.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Separate the gases, then measure</span></div>
+      <canvas data-scene="chroma" width="320" height="200" role="img" aria-label="A person with a syringe collects a breath sample with the mouth sealed. The sample is injected into a long folded tube called a column. Three kinds of gas molecule travel through at different speeds and reach a sensor one after another, drawing three separate peaks on a chart labelled hydrogen sulfide, methyl mercaptan and dimethyl sulfide. A checklist then shows the morning routine used in one study. Finally three small charts for three days are shown with a question mark and the words how much do they vary. Labels say established, plausible and untested."></canvas>
+    </div>
+    <figcaption>The device and its use in dental studies are established. Its speed and accuracy are the maker's claims. Day-to-day reliability is untested, as far as we found. Peak positions and heights are illustrative.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s5">
+  <h2>Inside the gut</h2>
+  <div class="prose"><p>A sensor can even be swallowed. An ingestible capsule reading hydrogen, carbon dioxide and oxygen (Atmo Biosciences) has progressed from human dietary-fibre pilots to multi-centre clinical trials and US FDA 510(k) clearance for gastrointestinal transit tracking. A swallowable capsule specifically for hydrogen sulfide has also been built, but validation in a human body is still pending.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">A capsule that smells the gut</span></div>
+      <canvas data-scene="gut" width="320" height="200" role="img" aria-label="A small capsule travels from the stomach through the small bowel and around the colon. Inside the colon a chart shows gas readings that are low on a low-fibre diet and higher on a high-fibre diet, marked illustrative. Then a second capsule marked hydrogen sulfide appears with a question mark and the words validation in a body pending."></canvas>
+    </div>
+    <figcaption>The gas capsule in people is established as a pilot. The curves here are illustrative. The hydrogen sulfide capsule is untested in a body.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s6">
+  <h2>A ring on the finger</h2>
+  <div class="prose"><p>The same technology is moving onto the body. A 2026 study put a tiny gas sensor in a ring to read odour from the skin of the finger. Six healthy volunteers each ate or drank one standard portion, and the ring's pattern sorted six kinds of food and drink at about 98% accuracy. That figure comes from one volunteer's data. We found no repeat days or weeks, one dose of alcohol says nothing about low-level drinking or false alarms, and the ring reads skin odour for diet and activity, not breath or bad breath. A promising direction on small, early evidence.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">A sensor on your finger</span></div>
+      <canvas data-scene="ring" width="320" height="200" role="img" aria-label="A hand wears a ring with a small sensor chip, and odour rises from the skin into it. Text says six healthy volunteers, one standard portion each, fasted overnight. Six food and drink icons appear in turn, fruit, nuts, meat, carbs, vegetables and alcohol, while a bar pattern changes, and a box reports 98.2 percent. Then six volunteer heads are shown with only the first highlighted, a week of days with only the first tested and question marks for the rest, and one dose of alcohol with question marks about low-level drinking and false alarms. Finally ticks for skin odour and diet and activity, and a cross for breath, bad breath and dysbiosis, with the words small and early, six people, one lab."></canvas>
+    </div>
+    <figcaption>What the ring did in six volunteers is established for that study. The 98.2% is one person's data. Repeat days, low-level drinking and use outside the lab are untested.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s7">
+  <h2>Why it isn't in your bathroom yet</h2>
+  <div class="prose"><p>Cheap sensors react to many gases at once and drift over weeks. Two different gases can give the same reading. Humidity and temperature can throw them off, and breath is warm and wet. A reading that works on a lab bench has to survive a real home, and we found no study showing that yet for health.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Four problems</span></div>
+      <canvas data-scene="trouble" width="320" height="200" role="img" aria-label="Four small panels appear in turn. One: a sensor reading drifts upward over weeks while the real air stays the same. Two: two different gases produce the same bar height. Three: a reading rises and falls with humidity. Four: a tall bar for the lab and a dotted question-mark bar for the home. Labels say established according to a 2026 review for the first three and untested for health in the fourth."></canvas>
+    </div>
+    <figcaption>The first three problems are established in a 2026 review of electronic noses. The fourth is an open question.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s8">
+  <h2>Your own baseline</h2>
+  <div class="prose"><p>Here is a blind spot: our own noses adapt to a steady smell until we stop noticing it, while a meter keeps reading. That points to the most promising use. Not &ldquo;what disease do I have?&rdquo; but &ldquo;has my own pattern changed?&rdquo; Same device, same time of day, many repeats, and a rule set before you look. A reading outside your own normal is a prompt to ask a question, not a diagnosis.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Adapting nose, steady meter, your normal range</span></div>
+      <canvas data-scene="baseline" width="320" height="200" role="img" aria-label="Top left: a steady smell is shown as a flat dotted line while the line for what you notice falls away to nothing. Top right: a meter keeps reading the same level. Bottom: forty-two daily readings build up; after three weeks a shaded band shows the person's own normal range. Late readings rise out of the band and a note says outside your own normal, a prompt to ask, not a diagnosis."></canvas>
+    </div>
+    <figcaption>Smell adaptation is well known. The baseline idea is plausible. We found no home device shown to do it, so that part is untested.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s9">
+  <h2>What would convince us</h2>
+  <div class="prose"><p>Five steps, each a test that could say no. Even the most mature <em>hospital</em> breath e-noses (such as the Amsterdam UMC / Breathomix SpiroNose behind a spirometer, with ambient-reference subtraction and daily test gas) illustrate the pattern: early single-centre figures of 90 to 100% fell when tested prospectively across centres (for example, lung-cancer AUC dropping from 0.92 in COPD to 0.80 in a broader cohort, with site effects across hospitals). Until an electronic nose passes all five steps for a particular health question at home, it is a promising instrument, not a diagnosis. If someone sells you one, ask for the evidence.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Five tests that could say no</span></div>
+      <canvas data-scene="proof" width="320" height="200" role="img" aria-label="A checklist of five steps appears one at a time: match a reference method, give the same answer on repeat, different devices agree, a blind test against real outcomes, and people do better with it. Each box holds a question mark. At the end the text says an electronic nose is a promising instrument, not a diagnosis."></canvas>
+    </div>
+    <figcaption>None of the five has been shown, as far as we found, for personal health at home.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s10">
+  <h2>Testing the claims in software</h2>
+  <div class="prose"><p>Before buying hardware or trusting headlines, we built a <strong>software-defined electronic nose suite</strong> — four open software projects testing four different claims on published data alone. Each obeys the same five guardrails learned the hard way: count distinct molecules and people (never rows), measure the chemistry-free floor first, hold out chemical analogue families or time batches, fix pass and fail bars in writing before running, and keep every negative result with the same care as a positive one.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Four projects, five rules against fooling yourself</span></div>
+      <canvas data-scene="suite" width="320" height="200" role="img" aria-label="Four project cards appear for sw-enose, sw-ppb, sw-qsor and sw-odor-judge, showing their distinct claims: mechanistic nose, breath concentration limits, structure to smell labels, and one person's liking. Then five shared rules appear: count molecules not rows, measure the floor first, hold out analogue groups or time, fix the bar before running, and keep negative results."></canvas>
+    </div>
+    <figcaption>Established as open, reproducible software built on pinned public archives. None of the four projects generates novel molecules or scores people.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s11">
+  <h2>The biomimetic nose (sw-enose)</h2>
+  <div class="prose"><p><code>sw-enose</code> asks whether copying biology earns its keep: air dissolving into nasal mucus by Henry's law, activating receptors through measured binding curves, then the fruit fly's own neural stages (convergence, divisive normalisation, sparse expansion). On sensor drift, biological normalisation helps classify gases. On wind-tunnel plumes, a plain high-pass filter beats biological synaptic depression. And on predicting <em>receptor</em> responses from chemistry, six independent routes all failed: 24,735 published receptor-odorant pairs turned out to rest on just 180 molecules, and 719 of 1,020 receptors have zero known agonists. Even a learned odour-map embedding lost to 20 simple descriptors.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Air to mucus to receptors to brain stages</span></div>
+      <canvas data-scene="biomimetic" width="320" height="200" role="img" aria-label="A four-stage diagram connects air, mucus, receptors and neural stages. Zooming into the receptor stage shows 24735 published pairs collapsing to 180 distinct molecules, a bar showing 719 of 1020 receptors have zero known agonists, and six tested prediction routes all marked with crosses."></canvas>
+    </div>
+    <figcaption>Established on M2OR and public sensor datasets: receptor-level prediction is closed on current public data because labels, not features, are the bottleneck.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s12">
+  <h2>Can sensors resolve breath concentrations? (sw-ppb)</h2>
+  <div class="prose"><p>Telling coffee from orange asks <em>which gas</em>. Breath diagnosis asks <em>how much</em>: healthy controls average roughly 63 ppb hydrogen sulfide against 188 ppb in halitosis — about a <strong>3× ratio</strong> at 8 to 112 ppb. The public sulfur sensor dataset stops at 2 to 25 ppm, and the 36-month UCI drift benchmark stops at 1 to 1,000 ppm (newer ppb-level metal-oxide benchmarks such as UCI GSA-LC at 50–200 ppb cover only six non-sulfur solvents with five replicates each and no long-term drift). One rule governs everything: a failure at ppm transfers down to ppb, while a pass at ppm proves nothing about ppb. On UCI's 16 metal-oxide sensors (non-sulfur gases), freshly calibrated regression resolves 1.3× to 1.5× within a batch, but uncalibrated aging breaks the 3× bar across months. On MIUN's actual hydrogen sulfide and methyl mercaptan dataset (2 to 25 ppm), no model clears 3× under block hold-out — and clean air <em>before</em> the gas is released predicts almost as well, exposing baseline carryover.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Three-fold ratios, sensor drift, and the ppb gap</span></div>
+      <canvas data-scene="ppb" width="320" height="200" role="img" aria-label="A log concentration bar shows clinical breath cutoffs at 8 to 112 ppb separated by an empty gap from public data at 1 to 1000 ppm. Next, UCI metal-oxide sensors clear 3x within a batch at 1.3x but collapse under 36-month drift. Finally, MIUN hydrogen sulfide and methyl mercaptan fail 3x at 3.1x to 3.4x, matched by a clean-air pre-exposure control at 3.3x."></canvas>
+    </div>
+    <figcaption>Established on UCI Drift (13,910 readings) and MIUN Sulfur (132 exposures). Closed for the MIUN sensor class; sub-ppm breath feasibility remains untested without new hardware measurements.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s13">
+  <h2>Structure straight to smell (sw-qsor)</h2>
+  <div class="prose"><p>Skipping receptors altogether, <code>sw-qsor</code> maps molecular structure directly to 138 odour descriptors across 4,981 molecules from GoodScents and Leffingwell, holding out whole families of chemical analogues so models cannot win by recognising close cousins. A fingerprint forest beat molecular weight (0.664 AUC) broadly, but on unfamiliar molecules below 0.5 similarity it did no better than neighbour lookup. Reimplementing OpenPOM's graph network kept <strong>0.881 AUC</strong> and beat weighted lookup by <strong>+0.08 AUC</strong> far from training — though its bond-based readout collapses single-atom hydrogen sulfide to &ldquo;odorless&rdquo; at 92%. Measuring the ceiling then revealed why the two databases share only 33% of positive cells: a model trained on one ranks the other's <em>unmentioned</em> positives at 0.823 AUC. The gap is incomplete annotation, not subjectivity, and positive-unlabelled EM training added at most +0.0055 AUC — closing the loss-function route on ranking.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">From molecular graph to odour words, honestly tested</span></div>
+      <canvas data-scene="qsor" width="320" height="200" role="img" aria-label="A molecular graph feeds a message-passing network predicting odour bars. Below 0.5 similarity, bar heights compare molecular weight floor 0.66, fingerprint forest 0.74, weighted lookup 0.78, and graph POM 0.85, alongside a callout noting bondless H2S is predicted odorless at 92 percent. Finally two overlapping circles for GoodScents and Leffingwell show 33 percent overlap yet 0.823 cross-source extra-positive AUC, proving incompleteness dominates."></canvas>
+    </div>
+    <figcaption>Established across Milestones 1 to 7 on GS+LF (4,981 molecules, 3,434 analogue groups). Plain BCE also cuts OpenPOM's calibration error by 27 to 40%.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s14">
+  <h2>One nose at a time (sw-odor-judge)</h2>
+  <div class="prose"><p>Smell receptor genes vary widely between people, so a population average could be a model of nobody. <code>sw-odor-judge</code> set out to test whether an individual person's pleasantness rating is predictable at all — with a strict founding exclusion against ever scoring or ranking people. Before building any model, Milestone 1 measured both ceiling and floor on Keller &amp; Vosshall's 55-person dataset (1.43 million rows). Each person's own repeat reliability had a median correlation of <strong>0.51</strong>, with single-trial noise of ±16.5 points on a 0–100 scale — while the <em>average of the other 54 people</em> on your personal rating scale already reached <strong>0.50</strong>, leaving median headroom of just <strong>+0.02</strong>. Real personal taste exists across unseen molecules (affine Mantel 0.32), but trial noise swamps it (cross-dilution stability 0.17 vs 0.30 bar). Concentration drives whether you detect a smell (88% vs 63%), not whether you like it (0.6% of variance). The pleasantness judge stopped cleanly at Milestone 1.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Individual ceiling vs population consensus</span></div>
+      <canvas data-scene="judge" width="320" height="200" role="img" aria-label="Fifty-five subjects' repeat reliability ceiling at median 0.51 stands almost level with the 54-person consensus floor at 0.50, leaving a tiny +0.02 headroom sliver. Cross-dilution stability sits at 0.17 against a 0.30 bar, triggering a STOP verdict. A final split compares concentration's strong effect on detection (88 percent vs 63 percent) against its tiny effect on pleasantness (0.6 percent variance)."></canvas>
+    </div>
+    <figcaption>Established on Keller &amp; Vosshall 2016 (55 subjects, 474 unique structures, 385 analogue groups). Stopping before building a weak model is the point of measuring the ceiling first.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="sources">
+  <h2>Sources</h2>
+  <ol class="sources">
+    <li>Yang C, Wang Q, Wang C, et al. <i>Scentronic: An artificial intelligence-assisted olfactory interface for remote odor sharing and transmission.</i> Science Advances 12, eaee9266 (21 Oct 2026). Source for the five-odour classification (about 98 to 100% in one lab test, six metal-oxide sensors) and its limits.</li>
+    <li>Zhang W, Tang W, Wan Z, Fan Z. <i>Advanced electronic noses for future robotic olfaction.</i> npj Robotics 4:11 (2026), doi:10.1038/s44182-025-00071-y. Review. Source for the 1982 origin, sensor drift, poor selectivity of cheap metal-oxide sensors, humidity and temperature effects, the swallowable capsules and the pending validation of the hydrogen sulfide capsule. We did not use its claim that breath VOCs are &ldquo;reliable indicators&rdquo; of disease, which is given without numbers.</li>
+    <li>Ye W, Ding R, Wang C, et al. <i>Miniaturized olfactory sensor chip-based AI-wearable biometric ring for human body metabolic odor analysis.</i> Nature Communications 17:4541 (2026), doi:10.1038/s41467-026-70746-z. Source for the ring study: six healthy volunteers, one standard portion each, about 98% for six food categories (reported from one participant's data as the worked example), and alcohol volume predicted with a coefficient of determination of 0.991. The paper's promotional language is not used here.</li>
+    <li>Sinjari B, Murmura G, Caputi S, Ricci L, Varvara G, Scarano A. <i>Use of Oral Chroma in the assessment of volatile sulfur compounds in patients with fixed prostheses.</i> Int J Immunopathol Pharmacol 26(3):691-7 (2013), PMID 24067465. A small, preliminary dental study (10 or 20 participants: the paper gives both) using OralChroma before and after professional cleaning. It is not a validation of the device. Source for the morning routine.</li>
+    <li>OralChroma CHM-2 brochure and instruction manual, FIS Inc. (Japan). The maker's documents: source for what the device measures (three sulfur gases), the 4-minute measurement and the sampling steps. Specifications are the maker's claims, not independent evidence. No accuracy, repeatability or calibration figures are given in them.</li>
+    <li>Tansel A, Levinthal DJ. <i>Understanding our tests: hydrogen-methane breath testing to diagnose small intestinal bacterial overgrowth.</i> Clin Transl Gastroenterol 14(4):e00567 (2023). Source for the existence and use of hydrogen and methane breath tests.</li>
+    <li>Aptitude Technology open software-defined e-nose suite: <a href="https://github.com/aptitudetechnology/sw-enose"><code>sw-enose</code></a> (including <code>sw-ppb</code>), <a href="https://github.com/aptitudetechnology/sw-qsor"><code>sw-qsor</code></a>, and <code>sw-odor-judge</code>. All pre-registered plans, group-held-out evaluation harnesses, and Milestone results cited in Chapters 10–14.</li>
+    <li>Vergara A et al. (2012), <i>UCI Gas Sensor Array Drift at Different Concentrations</i> (dataset 270, 13,910 measurements, 10 batches over 36 months); Hussain M (2023), <i>Multi-sensor dataset for normal air, Methyl Mercaptan and Hydrogen Sulfide</i> (Mid Sweden University, doi:10.5878/7zs8-5611, CC BY 4.0, 132 exposures at 2–25 ppm); and Zhao L et al. (2023), <i>UCI Gas Sensor Array Low-Concentration</i> (GSA-LC, IEEE TIM, 50–200 ppb, six non-sulfur solvents, 90 runs). Sources for <code>sw-enose</code> drift and <code>sw-ppb</code> Milestone 1.</li>
+    <li>Lalis M et al. (2024), <i>M2OR: a database of olfactory receptor-odorant pairs</i>, Nucleic Acids Res 52(D1), PMID 37870437 (24,735 screened pairs across 180 distinct molecules); Lee BK et al. (2023), <i>A principal odor map unifies diverse tasks in olfactory perception</i>, Science / OpenPOM (4,981 merged GoodScents + Leffingwell molecules, 138 descriptors). Sources for <code>sw-enose</code> receptor audits and <code>sw-qsor</code> Milestones 1–7.</li>
+    <li>Keller A, Vosshall LB (2016), <i>Olfactory perception of chemically diverse molecules</i>, BMC Neuroscience 17:55 (via Pyrfume <code>keller_2016</code>: 55 subjects, 480 molecules at 2 dilutions, 1,430,000 rows). Source for <code>sw-odor-judge</code> Milestone 1.</li>
+    <li>Clinical breath-eNose and OralChroma methodological checks: Sterk/Breathomix SpiroNose validation record (de Vries R et al., J Breath Res 2015, PMID 26469298; Buma AIG et al., Ann Oncol 2025, PMID 40174676; Formsma BJ et al., AJRCCM 2026, PMID 41738130; summarised in <code>sw-enose/reports/Sterk group eNose breath research.md</code>); Szabó A et al. (2015), J Breath Res (OralChroma software peak-integration evaluation); and Atmo Biosciences ingestible gas capsule FDA 510(k) transit validation.</li>
+  </ol>
+  <p class="soundnote">Not used: a 2024 chip described in a university press release, because we have not read the paper. For OralChroma we read the maker's brochure and manual and one small dental study, and found no data on how reliable the readings are across days in one person. Sulfur-compound breath meters and alcohol breathalysers are in use, but that reliability question is still open.</p>
+</section>
+</main>
+
+<footer class="wrap">Pictures drawn on 320 × 200 canvases with 1-bit patterns, using the same kit as The Hygiene Trap. All curves, counts and heights are illustrative unless a label says otherwise. Sounds are synthesised with the Web Audio API. Narration is a synthetic voice (Chatterbox, modelled on a Kokoro voice), and is read by your browser's own voice if the recordings are missing.</footer>
+
+<script>
+(() => {
+"use strict";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root = document.documentElement;
+const tok = n => getComputedStyle(root).getPropertyValue(n).trim();
+const $ = s => document.querySelector(s);
+
+/* ---------- 1-bit drawing kit (same as The Hygiene Trap) ---------- */
+const FONT = {
+  A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],D:[6,5,5,5,6],E:[7,4,6,4,7],F:[7,4,6,4,4],G:[3,4,5,5,3],H:[5,5,7,5,5],
+  I:[7,2,2,2,7],J:[1,1,1,5,2],K:[5,5,6,5,5],L:[4,4,4,4,7],M:[5,7,7,5,5],N:[6,5,5,5,5],O:[2,5,5,5,2],P:[6,5,6,4,4],
+  Q:[2,5,5,6,3],R:[6,5,6,5,5],S:[3,4,2,1,6],T:[7,2,2,2,2],U:[5,5,5,5,7],V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],
+  Y:[5,5,2,2,2],Z:[7,1,2,4,7],"0":[7,5,5,5,7],"1":[2,6,2,2,7],"2":[6,1,2,4,7],"3":[6,1,2,1,6],"4":[5,5,7,1,1],
+  "5":[7,4,6,1,6],"6":[3,4,6,5,2],"7":[7,1,2,2,2],"8":[2,5,2,5,2],"9":[2,5,3,1,6]," ":[0,0,0,0,0],".":[0,0,0,0,2],
+  "-":[0,0,7,0,0],"/":[1,1,2,4,4],":":[0,2,0,2,0],"!":[2,2,2,0,2],"?":[6,1,2,0,2],"'":[2,2,0,0,0],",":[0,0,0,2,4],"#":[5,7,5,7,5],
+  "+":[0,2,7,2,0],"=":[0,7,0,7,0],"(":[1,2,2,2,1],")":[4,2,2,2,4],"%":[5,1,2,4,5]
+};
+const PATS = {
+  g6:[0x80,0,0,0,0x08,0,0,0], g12:[0x80,0,0x08,0,0x80,0,0x08,0],
+  g25:[0x88,0x22,0x88,0x22,0x88,0x22,0x88,0x22], g50:[0xAA,0x55,0xAA,0x55,0xAA,0x55,0xAA,0x55],
+  g75:[0x77,0xDD,0x77,0xDD,0x77,0xDD,0x77,0xDD]
+};
+/* ---------- colour switch: the Macintosh II 16-colour system palette, approximately (off by default; same as The Hygiene Trap) ---------- */
+let COLOUR = (() => { try { const q = new URLSearchParams(location.search).get("colour"); if (q !== null) { localStorage.setItem("fw-colour", q === "1" ? "1" : "0"); return q === "1"; } return localStorage.getItem("fw-colour") === "1"; } catch (e) { return false; } })();
+const MAC16 = { W: "#FFFFFF", Y: "#FFFF00", O: "#FF6600", R: "#DD0000", M: "#FF0099", P: "#330099", B: "#0000DD", C: "#0099FF", G: "#00BB00", D: "#006600", N: "#663300", T: "#996633", L: "#C0C0C0", S: "#808080", K: "#404040", X: "#000000" };
+// Each evidence label has one colour. The name is always printed as well.
+const LC = { ESTABLISHED: MAC16.G, PLAUSIBLE: MAC16.C, UNTESTED: MAC16.Y, REAL: MAC16.R };
+// [background, dots] for each 1-bit pattern. A 4-bit Mac made its tints by dithering two palette colours.
+const FAMILY = { g6: ["W", "C"], g12: ["W", "C"], g25: ["W", "C"], g50: ["C", "B"], g75: ["C", "B"] };
+const missing = new Set();
+function patterns(c, ink, paper) {
+  const key = COLOUR ? "colour" : ink + paper;
+  if (c._pk === key) return c._pats;
+  const out = {};
+  for (const [k, rows] of Object.entries(PATS)) {
+    const o = document.createElement("canvas"); o.width = o.height = 8;
+    const x = o.getContext("2d");
+    const [bg, fg] = COLOUR ? FAMILY[k].map(n => MAC16[n]) : [paper, ink];
+    x.fillStyle = bg; x.fillRect(0, 0, 8, 8); x.fillStyle = fg;
+    rows.forEach((r, y) => { for (let i = 0; i < 8; i++) if (r & (128 >> i)) x.fillRect(i, y, 1, 1); });
+    out[k] = c.createPattern(o, "repeat");
+  }
+  c._pk = key; c._pats = out;
+  return out;
+}
+function painter(cv, ink, paper) {
+  const c = cv.getContext("2d");
+  c.imageSmoothingEnabled = false;
+  const P = patterns(c, ink, paper), R = Math.round;
+  const p = {
+    c, P, ink, paper,
+    fill(x, y, w, h, s = ink) { c.fillStyle = s; c.fillRect(R(x), R(y), R(w), R(h)); },
+    frame(x, y, w, h, s = ink) {
+      x = R(x); y = R(y); w = R(w); h = R(h); c.fillStyle = s;
+      c.fillRect(x, y, w, 1); c.fillRect(x, y + h - 1, w, 1); c.fillRect(x, y, 1, h); c.fillRect(x + w - 1, y, 1, h);
+    },
+    box(x, y, w, h, s = paper) { p.fill(x, y, w, h, s); p.frame(x, y, w, h); },
+    dot(x, y, s = ink) { c.fillStyle = s; c.fillRect(R(x), R(y), 1, 1); },
+    line(x0, y0, x1, y1, s = ink) {
+      x0 = R(x0); y0 = R(y0); x1 = R(x1); y1 = R(y1); c.fillStyle = s;
+      const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      for (;;) {
+        c.fillRect(x0, y0, 1, 1);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    },
+    ellipse(cx, cy, rx, ry, s = ink) {
+      if (rx <= 0 || ry <= 0) return;
+      c.fillStyle = s; ry = R(ry);
+      for (let y = -ry; y <= ry; y++) {
+        const w = R(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+        c.fillRect(R(cx - w), R(cy + y), 2 * w + 1, 1);
+      }
+    },
+    disc(cx, cy, r, s = ink) { p.ellipse(cx, cy, r, r, s); },
+    oval(cx, cy, rx, ry, s = paper) { p.ellipse(cx, cy, rx, ry, ink); p.ellipse(cx, cy, rx - 1, ry - 1, s); },
+    tw(str, k = 1) { return str.length * 4 * k - k; },
+    text(str, x, y, k = 1, s = ink) {
+      c.fillStyle = s; let cx = R(x);
+      for (const ch of str.toUpperCase()) {
+        const g = FONT[ch];
+        if (g) g.forEach((row, ry) => { for (let b = 0; b < 3; b++) if (row & (4 >> b)) c.fillRect(cx + b * k, R(y) + ry * k, k, k); });
+        else missing.add(ch);
+        cx += 4 * k;
+      }
+    }
+  };
+  return p;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const ctext = (p, str, cx, y, k = 1, s) => p.text(str, cx - p.tw(str, k) / 2, y, k, s);
+const wisp = (p, x, y) => { p.dot(x, y); p.dot(x + 2, y + 1); p.dot(x + 4, y); p.dot(x + 6, y + 1); };
+const bubble = (p, x, y, w, str, tx) => { p.box(x, y, w, 14, p.paper); p.text(str, x + 4, y + 5); p.line(tx, y + 14, tx + 3, y + 19); p.line(tx + 3, y + 19, tx + 6, y + 14); p.fill(tx + 1, y + 14, 5, 1, p.paper); };
+const tagBand = (p, a, b) => { const lab = COLOUR && Object.keys(LC).find(k => b.indexOf(k) === 0); p.fill(0, 168, 320, 32, lab ? LC[lab] : p.paper); p.fill(0, 168, 320, 1, p.ink); ctext(p, a, 160, 174); ctext(p, b, 160, 185); };
+function figure(p, x, floor, o) {
+  const { P } = p; o = Object.assign({ face: 1, seat: false, fill: P.g25, lean: 0, headDy: 0, hands: null, talk: false, glass: false, headDx: 0 }, o || {});
+  const f = o.face, bx = x + o.lean, hx = bx + (o.headDx || 0), hy = (o.seat ? floor - 84 : floor - 76) + o.headDy, ty = o.seat ? floor - 72 : floor - 64;
+  if (o.seat) {
+    p.fill(bx - 12, floor - 30, 24, 3, p.ink); p.fill(bx - 12 - f * 2, floor - 30, 2, 30, p.ink);
+    p.fill(f > 0 ? bx : bx - 16, floor - 36, 16, 6, p.ink); p.fill(bx + f * 13 - 3, floor - 36, 6, 36, p.ink);
+  } else { p.fill(bx - 8, floor - 28, 6, 28, p.ink); p.fill(bx + 2, floor - 28, 6, 28, p.ink); p.fill(bx - 8 + (f > 0 ? 0 : -3), floor - 3, 9, 3, p.ink); p.fill(bx + 2 + (f > 0 ? 0 : -3), floor - 3, 9, 3, p.ink); }
+  p.box(bx - 10, ty, 20, 36, o.fill);
+  p.oval(hx, hy, 8, 9, p.paper); p.fill(hx - 8, hy - 9, 16, 4, p.ink);
+  p.dot(hx + f * 3, hy - 1); p.dot(hx + f * 3 + 1, hy - 1);
+  if (o.talk) p.fill(hx + f * 3, hy + 4, 3, 2, p.ink); else p.fill(hx + f * 2, hy + 4, 4, 1, p.ink);
+  const sh = [[bx - 9, ty + 4], [bx + 9, ty + 4]];
+  sh.forEach((s0, i) => { const h = o.hands && o.hands[i] ? o.hands[i] : [s0[0] + (i ? 3 : -3), ty + 30]; p.line(s0[0], s0[1], h[0], h[1]); p.line(s0[0] + 1, s0[1], h[0] + 1, h[1]); p.disc(h[0], h[1], 2, p.ink); });
+}
+// three kinds of gas molecule, drawn differently so the eye can tell them apart
+function gas(p, x, y, kind) {
+  if (kind === 0) p.fill(x - 1, y - 1, 2, 2);
+  else if (kind === 1) p.frame(x - 1, y - 1, 3, 3);
+  else { p.fill(x - 1, y, 3, 1); p.fill(x, y - 1, 1, 3); }
+}
+function stream(p, sx, sy, ex, ey, T, kind, n, amount, wob = 5) {
+  for (let i = 0; i < n; i++) {
+    if (i >= Math.ceil(n * amount)) break;
+    const u = (T * 0.45 + i / n) % 1;
+    gas(p, sx + (ex - sx) * u, sy + (ey - sy) * u + wob * Math.sin(u * 8 + i * 1.7), kind);
+  }
+}
+function cup(p, x, y) { p.box(x, y + 4, 14, 12); p.frame(x + 14, y + 7, 5, 6); p.fill(x + 2, y + 6, 10, 2, p.P.g50); wisp(p, x + 3, y - 2); wisp(p, x + 8, y - 5); }
+function orange(p, x, y) { p.oval(x + 8, y + 9, 8, 8, p.P.g25); p.fill(x + 8, y - 1, 3, 2); }
+function mug(p, x, y) { p.box(x, y + 3, 12, 15, p.paper); p.fill(x, y, 12, 4, p.P.g75); p.frame(x + 12, y + 6, 5, 8); }
+
+/* ---------- 1. a nose made of sensors ---------- */
+const A_VALS = [.9, .3, .6, .2, .7, .4], B_VALS = [.3, .8, .2, .9, .4, .6], IDLE = .06;
+function printCard(p, x, y, vals, name) {
+  p.box(x, y, 58, 42);
+  vals.forEach((v, i) => { const h = Math.max(1, v * 24); p.fill(x + 5 + i * 9, y + 31 - h, 6, h); });
+  p.fill(x + 3, y + 31, 52, 1); ctext(p, name, x + 29, y + 35);
+}
+function sniff(p, t) {
+  const { P } = p, T = t === null ? 24 : t % 26, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6); p.fill(0, 150, 320, 50, p.paper); p.fill(0, 150, 320, 1, p.ink);
+  p.text("AN ELECTRONIC NOSE", 8, 5);
+  cup(p, 14, 30); ctext(p, "COFFEE", 24, 52); orange(p, 14, 84); ctext(p, "ORANGE", 24, 104);
+  // gas flows: coffee 5 to 10.5, orange 10 to 15.5, new coffee sample 17 to 21
+  const gA = Math.max(e(5, 1) * (1 - e(10, 0.6)), e(17, 1) * (1 - e(21, 0.6))), gB = e(10, 1) * (1 - e(15, 0.6));
+  stream(p, 36, 40, 96, 30, T, 0, 14, gA); stream(p, 36, 94, 96, 40, T, 1, 14, gB);
+  p.box(96, 12, 140, 40);
+  ctext(p, "6 GAS SENSORS", 166, 41);
+  const wa = Math.max(0, e(5, 2) - e(10, 1.5)) + Math.max(0, e(17, 2) - e(21, 1.2)), wb = Math.max(0, e(10, 2) - e(15, 1.5));
+  A_VALS.forEach((a, i) => {
+    const x = 104 + i * 21;
+    p.box(x, 18, 16, 16); p.fill(x + 2, 20, 12, 12, P.g50);
+    let v = IDLE + wa * (a - IDLE) + wb * (B_VALS[i] - IDLE);
+    if (v > 0.12) v *= 1 + 0.04 * Math.sin(T * 6 + i * 2);
+    const h = Math.max(1, v * 58), top = 122 - h;
+    for (let y = 54; y < top - 2; y += 3) p.dot(x + 8, y);
+    p.fill(x + 3, top, 9, h, P.g50); p.frame(x + 3, top, 9, h);
+    p.text("S" + (i + 1), x + 3, 126);
+  });
+  p.fill(100, 122, 132, 1); ctext(p, "HOW HIGH EACH SENSOR READS", 166, 134);
+  if (T >= 8) printCard(p, 250, 58, A_VALS, T >= 15 ? "COFFEE" : "PRINT A");
+  if (T >= 13) printCard(p, 250, 102, B_VALS, T >= 15 ? "ORANGE" : "PRINT B");
+  if (T >= 17 && T < 21) { ctext(p, "NEW SAMPLE?", 166, 142); if (T >= 19) { p.frame(247, 55, 64, 46); p.line(236, 90, 247, 80); ctext(p, "MATCH", 214, 82); } }
+  if (T >= 21) { p.box(86, 62, 142, 46); ctext(p, "FIRST PROPOSED", 157, 68); ctext(p, "IN 1982", 157, 78, 2); ctext(p, "PERSAUD AND DODD", 157, 96); }
+  const caps = T < 5 ? ["SIX SENSORS, EACH REACTS A LITTLE DIFFERENTLY.", "NO SINGLE SENSOR NAMES A SMELL."]
+    : T < 15 ? ["ONE SMELL MAKES ONE PATTERN. ANOTHER MAKES A DIFFERENT ONE.", "THE PATTERN IS A SMELL PRINT. ESTABLISHED."]
+    : T < 20 ? ["SOFTWARE LEARNS WHICH PRINT BELONGS TO WHICH SMELL.", "ESTABLISHED: ORDINARY PATTERN MATCHING."]
+    : ["THE IDEA IS OLD. IT WAS FIRST PROPOSED IN 1982.", "ESTABLISHED. THE HARD PART IS EVERYTHING ELSE."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 2. learning smells ---------- */
+const CLS = [[36, 34, "BEER"], [112, 30, "CAKE"], [84, 76, "COFFEE"], [34, 98, "ORANGE"], [134, 100, "WINE"]];
+function mark(p, k, x, y) {
+  if (k === 0) p.fill(x - 1, y - 1, 3, 3);
+  else if (k === 1) p.frame(x - 2, y - 2, 5, 5);
+  else if (k === 2) { p.fill(x - 2, y, 5, 1); p.fill(x, y - 2, 1, 5); }
+  else if (k === 3) { p.line(x - 2, y, x, y - 2); p.line(x, y - 2, x + 2, y); p.line(x + 2, y, x, y + 2); p.line(x, y + 2, x - 2, y); }
+  else p.oval(x, y, 2, 2);
+}
+function learn(p, t) {
+  const { P } = p, T = t === null ? 26 : t % 28, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("TEACHING IT: LABELLED EXAMPLES", 8, 5);
+  const ox = 14, oy = 16, pw = 170, ph = 128; p.box(ox, oy, pw, ph);
+  for (let m = 0; m < 60; m++) {
+    if (T < 0.8 + m * 0.1) break;
+    const k = m % 5;
+    mark(p, k, ox + CLS[k][0] + (rnd(m * 3 + 1) - 0.5) * 30, oy + CLS[k][1] + (rnd(m * 3 + 2) - 0.5) * 26);
+  }
+  let lx = 10;
+  CLS.forEach(([, , nm], k) => { mark(p, k, lx + 3, 153); p.text(nm, lx + 8, 150); lx += 8 + p.tw(nm) + 9; });
+  // a new sample arrives and is named
+  if (T >= 8) {
+    const u = e(8, 2), tx = ox + CLS[3][0] + 6, ty = oy + CLS[3][1] + 5, sx = ox + pw - 14, sy = oy + 10;
+    const x = sx + (tx - sx) * u, y = sy + (ty - sy) * u;
+    p.oval(x, y, 4, 4); if (T < 10.5) p.text("?", x - 1, y - 2);
+    if (T >= 10.5) { p.line(x, y, ox + CLS[3][0], oy + CLS[3][1]); bubble(p, x - 14, y - 26, 38, "ORANGE", x - 4); }
+  }
+  // the test: ten of each, all right
+  p.text("TEST: 10 OF EACH SMELL", 197, 12);
+  for (let i = 0; i < 5; i++) {
+    const cxn = 218 + i * 14, cyn = 36 + i * 14;
+    mark(p, i, cxn + 7, 30); mark(p, i, 210, cyn + 7);
+    for (let j = 0; j < 5; j++) p.frame(218 + j * 14, 36 + i * 14, 14, 14);
+    if (T >= 14 + i * 0.6) { p.fill(219 + i * 14, 37 + i * 14, 12, 12, P.g50); p.fill(222 + i * 14, 39 + i * 14, 8, 9, p.paper); p.text("10", 220 + i * 14, 40 + i * 14); }
+  }
+  ctext(p, "SIDE: THE TRUE SMELL", 254, 112); ctext(p, "TOP: THE SOFTWARE GUESS", 254, 120);
+  if (T >= 18) { p.box(198, 130, 112, 30); ctext(p, "ABOUT 98 TO 100%", 254, 135); ctext(p, "IN THIS ONE TEST", 254, 145); }
+  if (T >= 20.5) { p.box(198, 130, 112, 30, p.paper); ctext(p, "STRONG, VERY DIFFERENT", 254, 135); ctext(p, "SMELLS. NOT HEALTH.", 254, 145); }
+  const caps = T < 8 ? ["SHOW IT LABELLED EXAMPLES AND EACH SMELL FINDS ITS PATCH.", "ESTABLISHED: STANDARD MACHINE LEARNING."]
+    : T < 14 ? ["A NEW SAMPLE LANDS NEAREST ITS OWN KIND, AND GETS A NAME.", "ESTABLISHED."]
+    : T < 20 ? ["ONE 2026 LAB TEST: FIVE SMELLS, SIX SENSORS, ABOUT 98 TO 100%.", "ESTABLISHED, IN ONE LAB, FOR THIS TASK."]
+    : ["STRONG, VERY DIFFERENT SMELLS. THIS IS NOT A HEALTH TEST.", "ESTABLISHED FOR FOOD ODOURS ONLY."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 3. breath, read whole ---------- */
+function breathScene(p, t) {
+  const { P } = p, T = t === null ? 26 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6); p.fill(0, 150, 320, 50, p.paper); p.fill(0, 150, 320, 1, p.ink);
+  figure(p, 160, 150, { face: 1 });
+  const mouth = [166, 78], origins = [["MOUTH", "SULFUR GASES", 22, [56, 28], [158, 77]], ["BLOOD", "ALCOHOL", 62, [56, 68], [152, 94]], ["GUT", "HYDROGEN, METHANE", 102, [66, 108], [152, 110]]];
+  origins.forEach(([big, sub, y, a, b], i) => {
+    if (T < 1 + i * 2) return;
+    p.text(big, 6, y, 2); p.text(sub, 6, y + 14);
+    const u = e(1 + i * 2, 1); p.line(a[0], a[1], a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u);
+  });
+  const tests = [["SULFUR METER", 20, 0], ["BREATHALYSER", 62, 2], ["GUT GAS TEST", 104, 1]];
+  if (T < 17) {
+    tests.forEach(([nm, y, kind], k) => {
+      if (T < 6.5 + k * 0.4) return;
+      p.box(246, y, 48, 24); p.fill(250, y + 4, 40, 8, P.g50); p.text("ONE THING", 253, y + 16);
+      ctext(p, nm, 270, y + 28);
+      if (T >= 9 && T < 16.5) stream(p, mouth[0], mouth[1], 246, y + 12, T + k * 0.3, kind, 8, e(9, 1) * (1 - e(16, 0.6)), 4);
+    });
+  } else {
+    const a = e(17, 1);
+    p.box(232, 30, 80, 64); ctext(p, "E-NOSE", 272, 36);
+    for (let i = 0; i < 6; i++) { const x = 238 + (i % 3) * 24, y = 46 + Math.floor(i / 3) * 22; p.box(x, y, 16, 16); p.fill(x + 2, y + 2, 12, 12, P.g50); }
+    for (let k = 0; k < 3; k++) stream(p, mouth[0], mouth[1], 232, 62, T + k * 0.2, k, 8, a, 6);
+    if (T >= 19) {
+      ctext(p, "THE WHOLE MIX", 272, 100); ctext(p, "AS ONE PATTERN", 272, 108);
+      const vs = [.8, .5, .9, .3, .6, .7];
+      vs.forEach((v, i) => { const h = v * 24 * e(19, 2); p.fill(240 + i * 11, 142 - h, 8, h); p.frame(240 + i * 11, 142 - h, 8, h); });
+      p.fill(238, 142, 68, 1);
+    }
+  }
+  // exhaled puff
+  if (T < 8 || (T >= 8 && T < 9)) for (let i = 0; i < 4; i++) { const u = (T * 0.5 + i / 4) % 1; wisp(p, mouth[0] + u * 14, mouth[1] - 1 + 4 * Math.sin(i + u * 3)); }
+  const caps = T < 9 ? ["BREATH ALREADY CARRIES CHEMISTRY FROM THREE PLACES.", "ESTABLISHED: THERE ARE BREATH TESTS FOR EACH."]
+    : T < 16 ? ["EACH TEST LOOKS FOR ONE THING.", "ESTABLISHED."]
+    : T < 22 ? ["AN E-NOSE WOULD READ THE WHOLE MIX AS ONE PATTERN.", "PLAUSIBLE."]
+    : ["THE HOPE: PATTERNS IN BREATH MIGHT SIGNAL CHANGES IN HEALTH.", "UNTESTED AT HOME. NOT YET SHOWN FOR YOU."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 4. the clinic's way: separate, then measure ---------- */
+const COLP = mkPath([[100, 38], [236, 38], [236, 50], [100, 50], [100, 62], [236, 62]]);
+const PEAKS = [[144, 7, 24, "H2S", 10.7], [204, 8, 12, "CH3SH", 13.3], [272, 9, 28, "DMS", 16.3]];
+function chroma(p, t) {
+  const { P } = p, T = t === null ? 27 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("A CLINIC'S WAY: SEPARATE, THEN MEASURE", 8, 5);
+  // the person and the syringe
+  const fill = e(1, 3.5), pull = 4 + 12 * fill;
+  figure(p, 36, 140, { face: 1, hands: [null, [60, 69]] });
+  p.box(44, 66, 20, 6); p.line(64, 69, 64 + pull, 69); p.fill(64 + pull, 65, 2, 9);
+  for (let i = 0; i < Math.floor(15 * fill); i++) gas(p, 47 + (i % 5) * 3.2, 68 + (i % 2), i % 3);
+  if (T >= 4.5 && T < 5.8) { p.text("MOUTH SEALED FIRST", 6, 40); wisp(p, 44, 63); }
+  // the column and sensor
+  if (T >= 5 && T < 18) {
+    tube(p, COLP); p.box(240, 54, 28, 16); p.text("SENSOR", 243, 59); p.text("COLUMN", 100, 24);
+    if (T >= 6 && T < 8.5) stream(p, 66, 69, 96, 40, T, 0, 10, e(6, 0.4) * (1 - e(8, 0.5)), 4);
+    PEAKS.forEach(([, , , , arr], k) => {
+      for (let i = 0; i < 5; i++) {
+        const u = clamp((T - 7.5 - i * 0.1) / (arr - 7.5)); if (T < 7.5 || u >= 1) continue;
+        const q = COLP.at(u); gas(p, q[0], q[1], k);
+      }
+    });
+  }
+  // the chromatogram
+  p.box(74, 92, 234, 60); p.text("AMOUNT OF EACH GAS", 80, 96); p.fill(82, 138, 218, 1); ctext(p, "TIME: ABOUT 4 MINUTES", 191, 143);
+  const scan = t === null ? 300 : 82 + clamp((T - 8) / 9.5) * 218;
+  if (T >= 8 || t === null) {
+    for (let x = 82; x <= scan; x++) {
+      let y = 138 + 0.7 * Math.sin(x * 0.9); PEAKS.forEach(([c, w, h]) => { y -= h * Math.exp(-(((x - c) / w) ** 2)); }); p.fill(x, y - 1, 1, 2);
+    }
+    PEAKS.forEach(([c, w, h, nm]) => { if (scan > c + w) ctext(p, nm, c, 138 - h - 9); });
+  }
+  // what one study did, then what nobody has shown
+  if (T >= 18 && T < 24.5) {
+    p.box(96, 22, 160, 64); p.text("THE ROUTINE IN ONE 2013 STUDY", 102, 27);
+    ["9 TO 11 IN THE MORNING", "NO FOOD OR DRINK", "NO BRUSHING THAT MORNING", "MOUTH SEALED FIRST"].forEach((s2, i) => { if (T >= 18.4 + i * 1.3) { p.box(104, 38 + i * 11, 6, 6); p.text(s2, 116, 38 + i * 11); } });
+  }
+  if (T >= 24.5) {
+    for (let d = 0; d < 3; d++) {
+      const x = 96 + d * 54; p.box(x, 20, 48, 46); p.fill(x + 4, 58, 40, 1);
+      PEAKS.forEach(([, , h], k) => { const hh = Math.max(3, h * 0.55 * (0.75 + 0.6 * rnd(d * 5 + k * 3 + 2))); p.fill(x + 8 + k * 14, 58 - hh, 5, hh); });
+      ctext(p, "DAY " + (d + 1), x + 24, 69);
+    }
+    ctext(p, "?", 276, 36, 4); ctext(p, "HOW MUCH DO THEY VARY?", 176, 80);
+  }
+  const caps = T < 7.5 ? ["A CLINIC INSTRUMENT SEPARATES THE GASES BEFORE MEASURING THEM.", "ESTABLISHED: ORALCHROMA EXISTS AND IS USED IN DENTAL STUDIES."]
+    : T < 18 ? ["THREE SULFUR GASES COME OUT ONE AT A TIME, IN ABOUT 4 MINUTES.", "PLAUSIBLE: THE MAKER'S SPECIFICATION, NOT INDEPENDENT EVIDENCE."]
+    : T < 24.5 ? ["THE ROUTINE USED IN ONE SMALL 2013 STUDY OF DENTAL WORK.", "ESTABLISHED THAT IT WAS USED. NOT THAT IT IS ENOUGH."]
+    : ["HOW MUCH DO ONE PERSON'S READINGS VARY FROM DAY TO DAY?", "UNTESTED: WE FOUND NO DATA. A CLINIC DEVICE, NOT A HOME ONE."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 5. inside the gut ---------- */
+function mkPath(pts) {
+  const cum = [0]; let total = 0;
+  for (let i = 1; i < pts.length; i++) { total += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]); cum.push(total); }
+  return {
+    total,
+    at(u) {
+      const d = clamp(u) * total;
+      for (let i = 1; i < pts.length; i++) if (d <= cum[i]) { const f = (d - cum[i - 1]) / (cum[i] - cum[i - 1]); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]; }
+      return pts[pts.length - 1];
+    }
+  };
+}
+function tube(p, path) {
+  for (let d = 0; d < path.total; d += 2) { const q = path.at(d / path.total); p.fill(q[0] - 3, q[1] - 3, 7, 7); }
+  for (let d = 0; d < path.total; d += 2) { const q = path.at(d / path.total); p.fill(q[0] - 2, q[1] - 2, 5, 5, p.paper); }
+}
+const GUTP = mkPath([[36, 40], [36, 60], [84, 60], [84, 80], [36, 80], [36, 100], [84, 100], [84, 120], [36, 120], [36, 140], [110, 140], [290, 140], [290, 50], [120, 50]]);
+function gut(p, t) {
+  const { P } = p, T = t === null ? 24 : t % 28, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("A CAPSULE THAT SMELLS THE GUT", 8, 5);
+  p.oval(36, 28, 14, 12, P.g12); p.text("STOMACH", 54, 24);
+  tube(p, GUTP);
+  p.text("SMALL BOWEL", 92, 100); p.text("COLON", 130, 38);
+  const u = clamp((T - 1) / 12), q = GUTP.at(u);
+  if (T >= 1) { p.box(q[0] - 5, q[1] - 3, 11, 7); p.fill(q[0] - 1, q[1] - 1, 3, 3); }
+  if (T >= 10 && T < 20.5) {
+    const ox = 150, oy = 124, w = 130, h = 56;
+    p.fill(ox, oy - h, 1, h + 1); p.fill(ox, oy, w + 1, 1); p.text("GAS (ILLUSTRATIVE)", ox + 2, oy - h - 6);
+    p.fill(ox + 65, oy - h, 1, h, P.g25);
+    const prog = clamp((T - 10) / 9);
+    for (let i = 0; i <= w * prog; i++) { const f = i / w, y = f < 0.5 ? 18 + 3 * Math.sin(i * 0.5) : 18 + (f - 0.5) * 2 * 26 + 3 * Math.sin(i * 0.5); p.fill(ox + i, oy - y, 2, 2); }
+    p.text("LOW FIBRE", ox + 6, oy + 5); p.text("HIGH FIBRE", ox + 72, oy + 5);
+  }
+  if (T >= 20.5) {
+    p.box(150, 64, 130, 66, P.g12); p.box(168, 72, 94, 30);
+    p.fill(215, 72, 1, 30); ctext(p, "H2S", 190, 82, 2); ctext(p, "?", 239, 79, 3);
+    p.fill(166, 106, 98, 22, p.paper); ctext(p, "VALIDATION IN A BODY:", 215, 108); ctext(p, "PENDING", 215, 118);
+  }
+  const caps = T < 10 ? ["A SENSOR CAN BE SWALLOWED AND MEASURE GAS ALONG THE GUT.", "ESTABLISHED: A GAS CAPSULE HAS BEEN TRIED IN PEOPLE."]
+    : T < 19.5 ? ["A PILOT LOOKED AT HOW FIBRE CHANGES GAS PRODUCTION.", "CURVES ARE ILLUSTRATIVE. A PILOT IS NOT A DIAGNOSIS."]
+    : ["A HYDROGEN SULFIDE CAPSULE HAS BEEN BUILT.", "UNTESTED IN A BODY: VALIDATION IS PENDING."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 6. a ring that reads skin odour ---------- */
+function foodIcon(p, k, x, y) {
+  if (k === 0) { p.oval(x + 8, y + 9, 7, 7, p.P.g25); p.fill(x + 8, y, 3, 3); }
+  else if (k === 1) { [[3, 8], [9, 6], [7, 12]].forEach(([a, b]) => p.oval(x + a + 2, y + b, 3, 2, p.P.g50)); }
+  else if (k === 2) { p.box(x + 2, y + 3, 11, 9, p.P.g50); p.fill(x + 13, y + 6, 3, 3); }
+  else if (k === 3) { p.box(x, y + 7, 16, 9); p.fill(x + 1, y + 3, 14, 4, p.P.g75); }
+  else if (k === 4) { p.oval(x + 8, y + 8, 6, 4, p.P.g12); p.line(x + 2, y + 14, x + 14, y + 2); }
+  else { p.line(x + 2, y, x + 5, y + 15); p.line(x + 14, y, x + 11, y + 15); p.fill(x + 5, y + 15, 7, 1); p.fill(x + 4, y + 6, 9, 8, p.P.g50); }
+}
+const tick = (p, x, y) => { p.line(x, y + 3, x + 2, y + 5); p.line(x + 2, y + 5, x + 7, y); p.line(x, y + 4, x + 2, y + 6); p.line(x + 2, y + 6, x + 7, y + 1); };
+const cross = (p, x, y) => { p.line(x, y, x + 6, y + 6); p.line(x + 6, y, x, y + 6); p.line(x + 1, y, x + 7, y + 6); p.line(x + 7, y, x + 1, y + 6); };
+const FOODS = ["FRUIT", "NUTS", "MEAT", "CARBS", "VEG", "ALCOHOL"];
+function ring(p, t) {
+  const { P } = p, T = t === null ? 27 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("A RING THAT READS SKIN ODOUR", 8, 5);
+  // the hand and the ring
+  p.box(44, 40, 11, 26); p.box(76, 46, 11, 20); p.box(88, 56, 8, 12);   // the other fingers
+  p.box(36, 64, 56, 38); p.box(60, 24, 12, 42); p.box(26, 76, 12, 12);
+  p.box(58, 40, 16, 9, P.g50); p.box(62, 41, 8, 7); p.fill(63, 42, 6, 5, P.g25);
+  p.text("SENSOR CHIP", 80, 30); p.line(74, 41, 79, 34); p.text("SKIN ODOUR", 96, 76);
+  for (let k = 0; k < 3; k++) stream(p, 46, 62, 62, 46, T + k * 0.3, k, 4, 1, 3);
+  // the ring's pattern for whatever was just eaten
+  p.box(14, 108, 118, 46); p.text("RING PATTERN", 20, 111);
+  const f = T < 8 ? -1 : Math.min(5, Math.floor((T - 8) / 1.3));
+  for (let i = 0; i < 6; i++) { const v = f < 0 ? 0.08 : 0.15 + 0.8 * rnd(f * 7 + i + 3), h = Math.max(1, v * 28); p.fill(24 + i * 17, 148 - h, 9, h); p.frame(24 + i * 17, 148 - h, 9, h); }
+  p.fill(20, 148, 106, 1);
+  // the right side changes with the story
+  if (T < 8) {
+    ["6 HEALTHY VOLUNTEERS", "ONE STANDARD PORTION EACH", "FASTED OVERNIGHT FIRST"].forEach((s2, i) => { if (T >= 1.5 + i * 2) { p.box(146, 36 + i * 26, 164, 20); p.text(s2, 152, 43 + i * 26); } });
+  } else if (T < 16) {
+    for (let k = 0; k < 6; k++) {
+      if (T < 8 + k * 1.3) continue;
+      const x = 152 + (k % 3) * 52, y = 26 + Math.floor(k / 3) * 46;
+      foodIcon(p, k, x, y); ctext(p, FOODS[k], x + 8, y + 20); if (k === f) p.frame(x - 5, y - 4, 26, 36);
+    }
+    if (T >= 13) { p.box(146, 124, 164, 24); ctext(p, "98.2% REPORTED FOR SIX FOODS", 228, 129); ctext(p, "IN THEIR OWN EXAMPLE", 228, 139); }
+  } else if (T < 23) {
+    for (let i = 0; i < 6; i++) { const x = 160 + i * 24; p.oval(x, 34, 6, 7, i === 0 ? P.g50 : p.paper); p.fill(x - 4, 42, 9, 6, i === 0 ? P.g50 : p.paper); p.frame(x - 4, 42, 9, 6); }
+    p.frame(150, 24, 22, 28); p.text("98.2%: THIS ONE PERSON'S DATA", 150, 58);
+    if (T >= 17.5) { p.text("DAYS TESTED", 150, 76); for (let i = 0; i < 7; i++) { p.box(150 + i * 22, 84, 18, 16, i === 0 ? P.g50 : p.paper); if (i > 0) ctext(p, "?", 159 + i * 22, 89); } }
+    if (T >= 19.5) { foodIcon(p, 5, 152, 112); p.text("ONE DOSE: 200 ML OF A 20% DRINK", 176, 114); p.text("LOW-LEVEL DRINKING? FALSE ALARMS?", 176, 126); ctext(p, "?", 300, 140, 2); }
+  } else {
+    [["READS: SKIN ODOUR", 1], ["FOR: DIET AND ACTIVITY", 1], ["NOT: BREATH, BAD BREATH, DYSBIOSIS", 0]].forEach(([s2, ok], i) => { if (T >= 23.4 + i * 1.3) { if (ok) tick(p, 150, 42 + i * 24); else cross(p, 150, 42 + i * 24); p.text(s2, 166, 43 + i * 24); } });
+    if (T >= 27.5) { p.box(146, 116, 164, 24); ctext(p, "SMALL AND EARLY:", 228, 121); ctext(p, "SIX PEOPLE, ONE LAB", 228, 131); }
+  }
+  const caps = T < 8 ? ["A TINY GAS SENSOR IN A RING READS ODOUR FROM THE SKIN.", "ESTABLISHED: A 2026 STUDY BUILT AND TESTED ONE."]
+    : T < 16 ? ["SIX HEALTHY VOLUNTEERS, ONE STANDARD PORTION EACH.", "ESTABLISHED IN THAT SETTING: ABOUT 98% FOR SIX FOODS."]
+    : T < 23 ? ["THE 98% IS ONE PERSON'S MODEL. NO REPEAT DAYS WERE SHOWN.", "UNTESTED: LOW-LEVEL DRINKING, FALSE ALARMS, LIFE OUTSIDE THE LAB."]
+    : ["SKIN ODOUR FOR DIET AND ACTIVITY. NOT BREATH, NOT BAD BREATH.", "PLAUSIBLE DIRECTION. UNTESTED FOR YOUR HEALTH."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 7. why it isn't in your bathroom yet ---------- */
+function trouble(p, t) {
+  const { P } = p, T = t === null ? 30 : t % 32, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  const at = [1, 8, 15, 22], act = T < 8 ? 0 : T < 15 ? 1 : T < 22 ? 2 : 3;
+  const pan = [[6, 6, "1 THE BASELINE DRIFTS"], [164, 6, "2 DIFFERENT GASES, SAME READING"], [6, 86, "3 BREATH IS WARM AND WET"], [164, 86, "4 FROM THE LAB TO THE HOME"]];
+  pan.forEach(([x, y, ti], i) => {
+    if (T < at[i] && t !== null) { p.frame(x, y, 150, 74, P.g50); return; }
+    p.box(x, y, 150, 74); if (i === act) p.frame(x + 1, y + 1, 148, 72); p.text(ti, x + 5, y + 5);
+  });
+  // 1 drift
+  if (T >= at[0] || t === null) {
+    const x = 6, y = 6, q = t === null ? 1 : clamp((T - 1) / 6.5);
+    p.fill(x + 10, y + 64, 130, 1); p.fill(x + 10, y + 20, 1, 45);
+    for (let i = 0; i < 130; i += 3) p.dot(x + 10 + i, y + 52);
+    for (let i = 0; i <= 128 * q; i++) p.fill(x + 10 + i, y + 52 - 22 * Math.pow(i / 128, 1.3) + 2 * Math.sin(i * 0.7), 1, 2);
+    p.text("SAME AIR", x + 84, y + 56); p.text("WHAT IT READS", x + 14, y + 22); p.text("WEEKS", x + 112, y + 67);
+  }
+  // 2 look-alikes
+  if (T >= at[1] || t === null) {
+    const x = 164, y = 6;
+    stream(p, x + 10, y + 26, x + 86, y + 40, T, 0, 6, 1, 4); stream(p, x + 10, y + 56, x + 86, y + 44, T, 2, 6, 1, 4);
+    p.text("GAS 1", x + 6, y + 14); p.text("GAS 2", x + 6, y + 62);
+    p.box(x + 92, y + 18, 16, 48); p.fill(x + 93, y + 36, 14, 29, P.g50);
+    p.text("SAME", x + 114, y + 32); p.text("READING", x + 114, y + 40);
+  }
+  // 3 humidity
+  if (T >= at[2] || t === null) {
+    const x = 6, y = 86, q = t === null ? 1 : clamp((T - 15) / 6);
+    p.fill(x + 10, y + 64, 130, 1); p.fill(x + 10, y + 20, 1, 45);
+    for (let i = 0; i <= 128 * q; i++) { const f = i / 128, hy = y + 60 - 34 * ease(f * 1.2), ry = y + 58 - 36 * ease(f * 1.2) + 1.5 * Math.sin(i * 0.9); if (i % 3 === 0) p.dot(x + 10 + i, hy); p.fill(x + 10 + i, ry, 1, 2); }
+    p.text("HUMIDITY: DOTS", x + 14, y + 22); p.text("READING: LINE", x + 14, y + 30);
+  }
+  // 4 lab to home
+  if (T >= at[3] || t === null) {
+    const x = 164, y = 86, q = t === null ? 1 : e(22, 2.5);
+    p.box(x + 20, y + 62 - 40 * q, 30, 40 * q, P.g50); p.text("LAB", x + 28, y + 66); ctext(p, "ABOUT 98%", x + 35, y + 62 - 40 * q - 8);
+    for (let i = 0; i < 40; i += 2) { p.dot(x + 90, y + 22 + i); p.dot(x + 120, y + 22 + i); }
+    for (let i = 0; i < 30; i += 2) { p.dot(x + 90 + i, y + 22); p.dot(x + 90 + i, y + 62); }
+    ctext(p, "?", x + 105, y + 36, 3); p.text("HOME", x + 94, y + 66); ctext(p, "NOT SHOWN", x + 105, y + 14);
+  }
+  const caps = T < 8 ? ["CHEAP SENSORS REACT TO MANY GASES, AND THEIR BASELINE DRIFTS.", "ESTABLISHED, ACCORDING TO A 2026 REVIEW."]
+    : T < 15 ? ["TWO DIFFERENT GASES CAN GIVE THE SAME READING.", "ESTABLISHED, ACCORDING TO THE SAME REVIEW."]
+    : T < 22 ? ["HUMIDITY AND TEMPERATURE CAN THROW A SENSOR OFF.", "ESTABLISHED. BREATH IS WARM AND WET."]
+    : ["A LAB RESULT HAS TO SURVIVE A REAL HOME.", "UNTESTED FOR HEALTH: WE FOUND NO STUDY SHOWING IT YET."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 8. your own baseline ---------- */
+function baseline(p, t) {
+  const { P } = p, T = t === null ? 32 : t % 34, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  // top left: the nose adapts
+  p.box(8, 8, 148, 76); p.text("YOUR NOSE ADAPTS", 14, 12);
+  p.fill(16, 74, 134, 1); p.fill(16, 24, 1, 51);
+  const q = t === null ? 1 : clamp((T - 0.5) / 9);
+  for (let i = 0; i < 134; i += 3) p.dot(16 + i, 30);
+  for (let i = 0; i <= 132 * q; i++) p.fill(17 + i, 74 - 44 * Math.exp(-i / 34), 1, 2);
+  p.text("REAL SMELL: STEADY", 56, 33); p.text("WHAT YOU NOTICE", 60, 52); p.text("MINUTES", 112, 77);
+  // top right: the meter
+  p.box(164, 8, 148, 76); p.text("A METER KEEPS READING", 170, 12);
+  p.fill(172, 74, 134, 1); p.fill(172, 24, 1, 51);
+  for (let i = 0; i <= 132 * q; i++) p.fill(173 + i, 31 + 1.2 * Math.sin(i * 0.5), 1, 2);
+  p.text("READING: STEADY", 212, 40); p.text("MINUTES", 268, 77);
+  // bottom: daily readings
+  if (T >= 11 || t === null) {
+    p.text("DAILY READING, SAME TIME EACH MORNING", 14, 90);
+    p.fill(14, 161, 296, 1);
+    if (T >= 18 || t === null) { p.fill(14, 115, 296, 22, P.g25); p.text("YOUR NORMAL RANGE", 14, 106); p.line(20, 146, 160, 146); p.line(20, 144, 20, 148); p.line(160, 144, 160, 148); ctext(p, "FIRST 3 WEEKS: LEARN YOUR NORMAL", 90, 151); }
+    for (let i = 0; i < 42; i++) {
+      const at = i < 36 ? 11.5 + i * 0.3 : 24.5 + (i - 36) * 0.6;
+      if (T < at && t !== null) continue;
+      const y = i < 36 ? 126 + (rnd(i * 7 + 3) - 0.5) * 16 : 124 - (i - 35) * 4 + (rnd(i * 7 + 3) - 0.5) * 4;
+      p.fill(20 + i * 7, y - 1, 3, 3);
+    }
+  }
+  if (T >= 26 || t === null) { bubble(p, 178, 94, 108, "OUTSIDE YOUR NORMAL", 284); }
+  const caps = T < 11 ? ["OUR NOSE ADAPTS TO A STEADY SMELL. A METER KEEPS READING.", "ESTABLISHED: SMELL ADAPTATION IS WELL KNOWN."]
+    : T < 17.5 ? ["THE USEFUL QUESTION: HAS MY OWN PATTERN CHANGED?", "PLAUSIBLE: SAME DEVICE, SAME TIME, MANY REPEATS."]
+    : T < 26 ? ["FIRST LEARN YOUR NORMAL RANGE, NOISE INCLUDED.", "PLAUSIBLE. THE RULE IS SET BEFORE YOU LOOK."]
+    : ["A READING OUTSIDE YOUR NORMAL IS A PROMPT TO ASK, NOT A DIAGNOSIS.", "UNTESTED: WE FOUND NO HOME DEVICE SHOWN TO DO THIS."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 9. what would convince us ---------- */
+const STEPS = ["MATCHES A REFERENCE METHOD", "SAME ANSWER ON REPEAT, SAME PERSON", "DIFFERENT DEVICES AGREE", "BLIND TEST AGAINST REAL OUTCOMES", "PEOPLE DO BETTER WITH IT"];
+function proof(p, t) {
+  const { P } = p, T = t === null ? 26 : t % 28, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("FIVE TESTS THAT COULD SAY NO", 8, 5);
+  STEPS.forEach((s, i) => {
+    const at = 0.4 + i * 4.5; if (T < at && t !== null) return;
+    const y = 18 + i * 29, u = t === null ? 1 : e(at, 0.8);
+    p.box(10, y, 300 * u, 24); if (i === Math.floor((T - 0.4) / 4.5) && T < 22 && u > 0.95) p.frame(12, y + 2, 296, 20);
+    if (u > 0.95) {
+      p.box(16, y + 5, 14, 14); ctext(p, "?", 23, y + 10, 1);
+      p.text(String(i + 1), 38, y + 10); p.text(s, 48, y + 10);
+      if (T >= 22 || t === null) p.text("NOT YET SHOWN", 238, y + 10);
+    }
+  });
+  if (T >= 22 || t === null) { p.fill(0, 168, 320, 1); }
+  const caps = T < 22 ? ["WHAT WOULD CONVINCE US", "EACH STEP IS A TEST THAT COULD SAY NO."]
+    : ["AN E-NOSE IS A PROMISING INSTRUMENT, NOT A DIAGNOSIS.", "UNTESTED FOR PERSONAL HEALTH. ASK FOR THE EVIDENCE."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 10. software-defined e-nose suite ---------- */
+function suite(p, t) {
+  const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("SOFTWARE-DEFINED E-NOSE SUITE", 8, 5);
+  const cards = [
+    [8, 18, "SW-ENOSE", "AIR TO MUCUS TO", "RECEPTOR TO BRAIN", "MECHANISTIC NOSE"],
+    [164, 18, "SW-PPB", "CAN MOX SENSORS", "RESOLVE 3X RATIO?", "LIMITS AT PPM"],
+    [8, 92, "SW-QSOR", "MOLECULE GRAPH TO", "138 ODOUR WORDS", "DIRECT TO PERCEPT"],
+    [164, 92, "SW-ODOR-JUDGE", "MOLECULE TO ONE", "PERSON'S LIKING", "INDIVIDUAL NOSE"]
+  ];
+  if (T < 16) {
+    cards.forEach(([x, y, nm, l1, l2, sub], i) => {
+      const at = 0.6 + i * 3.5;
+      if (T < at) { p.frame(x, y, 148, 66, P.g50); return; }
+      const u = e(at, 0.7);
+      p.box(x, y, 148 * u, 66);
+      if (u > 0.95) {
+        p.fill(x + 1, y + 1, 146, 13, p.ink);
+        p.text(nm, x + 6, y + 5, 1, p.paper);
+        p.text(l1, x + 6, y + 22);
+        p.text(l2, x + 6, y + 32);
+        p.fill(x + 6, y + 46, 136, 1, P.g50);
+        p.text(sub, x + 6, y + 52);
+      }
+    });
+  } else {
+    // five rules against fooling yourself
+    p.box(10, 18, 300, 142);
+    p.fill(11, 19, 298, 14, p.ink);
+    ctext(p, "FIVE RULES FIXED BEFORE RUNNING", 160, 24, 1, p.paper);
+    const rules = [
+      "1 COUNT MOLECULES AND PEOPLE, NEVER ROWS",
+      "2 MEASURE THE CHEMISTRY-FREE FLOOR FIRST",
+      "3 HOLD OUT ANALOGUE FAMILIES OR TIME",
+      "4 FIX PASS AND FAIL BARS BEFORE THE RUN",
+      "5 KEEP EVERY NEGATIVE RESULT"
+    ];
+    rules.forEach((s, i) => {
+      const at = 16.4 + i * 2.1;
+      if (T < at && t !== null) return;
+      const y = 42 + i * 22;
+      tick(p, 18, y);
+      p.text(s, 32, y + 1);
+    });
+  }
+  const caps = T < 7.5 ? ["FOUR OPEN SOFTWARE PROJECTS TEST FOUR DIFFERENT CLAIMS.", "ESTABLISHED: PUBLIC DATA ONLY, NO HARDWARE BOUGHT FIRST."]
+    : T < 16 ? ["MECHANISTIC NOSE, PPM LIMITS, STRUCTURE TO SMELL, INDIVIDUALS.", "ESTABLISHED: EACH REPO TESTS ONE CLEAR CLAIM."]
+    : T < 24 ? ["EVERY NUMBER OBEYS FIVE RULES DESIGNED TO STOP SELF-DECEPTION.", "ESTABLISHED: LEARNED FROM REAL MISTAKES IN SW-ENOSE."]
+    : ["NEGATIVE RESULTS ARE RECORDED WITH THE SAME CARE AS POSITIVE ONES.", "ESTABLISHED: NO MOLECULE GENERATION, NEVER SCORES PEOPLE."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 11. the biomimetic nose (sw-enose) ---------- */
+function biomimetic(p, t) {
+  const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("SW-ENOSE: COPY BIOLOGY STAGE BY STAGE", 8, 5);
+  // top pipeline bar
+  const stages = [[8, "AIR", "HENRY"], [86, "MUCUS", "SOLUBLE"], [164, "RECEPTOR", "EC50"], [242, "BRAIN", "FLY AL/KC"]];
+  stages.forEach(([x, a, b], i) => {
+    const active = T < 9 ? Math.floor(T / 2.2) === i : i === 2;
+    p.box(x, 18, 68, 30, active ? p.ink : p.paper);
+    const tc = active ? p.paper : p.ink;
+    ctext(p, a, x + 34, 24, 1, tc); ctext(p, b, x + 34, 36, 1, tc);
+    if (i < 3) { p.line(x + 68, 33, x + 86, 33); p.dot(x + 83, 31); p.dot(x + 83, 35); }
+  });
+  if (T < 9) {
+    stream(p, 14, 56, 304, 56, T, 0, 14, e(0.5, 1.5), 3);
+    p.box(16, 70, 288, 86);
+    ctext(p, "DO BIOLOGICAL STAGES EARN THEIR PLACE?", 160, 80);
+    if (T >= 3) { tick(p, 26, 98); p.text("DIVISIVE NORM HELPS SENSOR DRIFT", 40, 99); }
+    if (T >= 5.5) { cross(p, 26, 118); p.text("SYNAPTIC DEPRESSION LOSES TO HIGH-PASS", 40, 119); }
+    if (T >= 7.5) { p.text("NOW TEST THE RECEPTOR STAGE...", 40, 139); }
+  } else if (T < 19) {
+    // 24,735 pairs collapse to 180 molecules, 719/1020 zero agonists
+    p.box(10, 56, 300, 104);
+    p.text("M2OR RECEPTOR DATABASE AUDIT:", 18, 63);
+    const u = e(9.5, 2.5);
+    p.box(18, 76, 126, 24, P.g25); p.fill(38, 81, 86, 14, p.paper); ctext(p, "24,735 PAIRS", 81, 85);
+    p.line(146, 88, 174, 88); p.dot(171, 86); p.dot(171, 90);
+    p.box(176, 76, 126, 24); ctext(p, "ONLY 180 MOLECULES", 239, 85);
+    if (T >= 13) {
+      p.text("1,020 HUMAN RECEPTORS:", 18, 110);
+      const bw = 280 * u, emptyW = Math.round(bw * (719 / 1020)), okW = Math.round(bw * (59 / 1020));
+      p.box(18, 120, 280, 16, p.paper);
+      p.fill(19, 121, emptyW, 14, P.g50);
+      p.fill(19 + 280 - okW, 121, okW, 14, p.ink);
+      p.text("719: ZERO AGONISTS", 22, 142);
+      p.text("59: 5+ POS", 236, 142);
+    }
+  } else {
+    // six independent routes all failed
+    p.box(10, 56, 300, 104);
+    p.text("SIX ROUTES TO PREDICT RECEPTORS:", 18, 63);
+    const routes = [
+      "1 ANALOGUE EC50 FIT",
+      "2 QM/MM PHYSICS BINDING",
+      "3 M2OR DESCRIPTORS",
+      "4 NEIGHBOUR LOOKUP (-0.034)",
+      "5 MORGAN FINGERPRINTS",
+      "6 POM EMBEDDING (-0.028, 1/5)"
+    ];
+    routes.forEach((r, i) => {
+      if (T < 19.3 + i * 1.1 && t !== null) return;
+      const col = i < 3 ? 18 : 162, row = 78 + (i % 3) * 24;
+      cross(p, col, row);
+      p.text(r, col + 12, row + 1);
+    });
+    if (T >= 26 || t === null) { ctext(p, "CONSTRAINT IS LABELS, NOT FEATURES", 160, 148); }
+  }
+  const caps = T < 9 ? ["SW-ENOSE MODELS AIR, MUCUS, RECEPTORS AND FLY NEURAL STAGES.", "ESTABLISHED: NORM HELPS DRIFT. HIGH-PASS BEATS DEPRESSION."]
+    : T < 19 ? ["24,735 RECEPTOR PAIRS REST ON 180 MOLECULES. 719 HAVE ZERO DATA.", "ESTABLISHED BY COUNTING MOLECULES, NOT ROWS."]
+    : ["SIX INDEPENDENT ROUTES TO RECEPTOR PREDICTION ALL FAILED.", "ESTABLISHED: RECEPTOR PREDICTION IS CLOSED ON PUBLIC DATA."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 12. breath concentrations (sw-ppb) ---------- */
+function ppb(p, t) {
+  const { P } = p, T = t === null ? 30 : t % 32, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("SW-PPB: CAN SENSORS RESOLVE A 3X RATIO?", 8, 5);
+  if (T < 9) {
+    // log scale gap: 8-112 ppb vs 1-1000 ppm
+    p.box(10, 20, 300, 138);
+    p.text("CLINICAL BREATH VS PUBLIC SENSOR DATA (LOG SCALE)", 20, 28);
+    p.fill(24, 96, 272, 2);
+    // ticks: 10 ppb, 100 ppb, 1 ppm, 10 ppm, 100 ppm, 1000 ppm
+    [["10 PPB", 24], ["100 PPB", 78], ["1 PPM", 132], ["10 PPM", 186], ["100 PPM", 240], ["1000", 290]].forEach(([lbl, x]) => {
+      p.fill(x, 92, 1, 9); ctext(p, lbl, x, 105);
+    });
+    const u = e(1, 2);
+    p.box(22, 62, 62 * u, 26, p.ink);
+    if (u > 0.9) { ctext(p, "BREATH", 53, 68, 1, p.paper); ctext(p, "8-112 PPB", 53, 78, 1, p.paper); }
+    p.box(132, 62, 160 * u, 26, P.g25);
+    if (u > 0.9) { p.fill(168, 65, 88, 20, p.paper); ctext(p, "PUBLIC DATA", 212, 68); ctext(p, "1 TO 1000 PPM", 212, 78); }
+    if (T >= 4) { ctext(p, "NO PUBLIC SULFUR DATA BELOW 2 PPM", 160, 124); ctext(p, "RULE 7: FAILURE AT PPM TRANSFERS DOWN", 160, 138); }
+  } else if (T < 20) {
+    // UCI Drift: within-batch 1.3x vs 36-month drift explosion
+    p.box(10, 18, 144, 142); p.text("UCI: WITHIN BATCH", 16, 24);
+    p.text("(6 GASES, 10-1000 PPM)", 16, 33);
+    // 3x target line
+    const baseY = 144, y3x = 96;
+    for (let x = 18; x < 146; x += 3) p.dot(x, y3x);
+    p.text("3X BAR", 116, y3x - 8);
+    const u = e(9.5, 2);
+    [["FLOOR", 56, "14.8X"], ["RIDGE", 14, "1.3X"], ["KNN", 18, "1.4X"], ["GBDT", 20, "1.5X"]].forEach(([nm, h, v], i) => {
+      const bx = 22 + i * 31, hh = h * u;
+      p.fill(bx, baseY - hh, 18, hh, i === 0 ? P.g50 : P.g25); p.frame(bx, baseY - hh, 18, hh);
+      ctext(p, v, bx + 9, baseY - hh - 8); ctext(p, nm, bx + 9, 148);
+    });
+    p.box(164, 18, 146, 142); p.text("UCI: 36-MONTH DRIFT", 170, 24);
+    p.text("TRAIN B1, TEST B2-10", 170, 33);
+    if (T >= 13) {
+      p.text("SLICES PASSING 3X:", 170, 52);
+      [["RIDGE: 0 OF 38", 0], ["GBDT:  4 OF 38", 0], ["KNN:  15 OF 38", 0]].forEach(([s, ok], i) => {
+        const y = 68 + i * 20;
+        cross(p, 172, y); p.text(s, 186, y + 1);
+      });
+      p.text("DRIFT BREAKS 3X", 186, 134);
+      p.text("EVEN AT PPM", 186, 144);
+    }
+  } else {
+    // MIUN Sulfur: actual H2S and CH3SH at 2-25 ppm fail 3x + pre_air_ctrl
+    p.box(10, 18, 300, 142);
+    p.text("MIUN SULFUR: ACTUAL H2S + CH3SH (2-25 PPM)", 18, 24);
+    const baseY = 136, y3x = 92;
+    for (let x = 20; x < 300; x += 3) p.dot(x, y3x);
+    p.fill(68, y3x - 9, 27, 8, p.paper); p.text("3X BAR", 70, y3x - 8);
+    const u = e(20.5, 2);
+    const bars = [
+      ["FLOOR", 78, "7.1X", P.g50],
+      ["H2S KNN", 48, "3.3X", P.g25],
+      ["CH3 KNN", 45, "3.1X", P.g25],
+      ["PRE-AIR", 49, "3.3X", P.g75]
+    ];
+    bars.forEach(([nm, h, v, pat], i) => {
+      const bx = 30 + i * 68, hh = h * u;
+      p.fill(bx, baseY - hh, 34, hh, pat); p.frame(bx, baseY - hh, 34, hh);
+      ctext(p, v, bx + 17, baseY - hh - 8); ctext(p, nm, bx + 17, 140);
+    });
+    if (T >= 25.5 || t === null) {
+      bubble(p, 146, 36, 154, "CLEAN AIR BEFORE GAS: 3.3X!", 242);
+    }
+  }
+  const caps = T < 9 ? ["BREATH NEEDS 8 TO 112 PPB. SULFUR DATA STOPS AT 2 TO 25 PPM.", "ESTABLISHED: NO PUBLIC SULFUR DATA IN THE CLINICAL DECADE."]
+    : T < 20 ? ["UCI SENSORS RESOLVE 1.3X IN ONE BATCH, THEN DRIFT DESTROYS IT.", "ESTABLISHED AT PPM. UNTESTED AT PPB (RULE 7)."]
+    : ["ACTUAL H2S SENSORS FAIL 3X AT 2-25 PPM. CLEAN AIR MATCHES THEM.", "ESTABLISHED: CLOSED FOR THIS SENSOR CLASS BY RULE 7."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 13. structure straight to smell (sw-qsor) ---------- */
+function qsor(p, t) {
+  const { P } = p, T = t === null ? 32 : t % 34, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("SW-QSOR: MOLECULE STRUCTURE TO SMELL", 8, 5);
+  if (T < 11) {
+    // molecule graph -> POM -> odour bars, plus H2S blind spot
+    p.box(10, 22, 92, 94); ctext(p, "MOLECULE", 56, 28);
+    // hexagon ring
+    const pts = [[56, 46], [74, 56], [74, 76], [56, 86], [38, 76], [38, 56]];
+    for (let i = 0; i < 6; i++) { const a = pts[i], b = pts[(i + 1) % 6]; p.line(a[0], a[1], b[0], b[1]); p.disc(a[0], a[1], 2); }
+    p.line(74, 56, 88, 48); p.disc(88, 48, 2);
+    ctext(p, "4,981 MOLS", 56, 102);
+    p.line(104, 68, 128, 68); p.dot(125, 66); p.dot(125, 70);
+    p.box(130, 38, 68, 60, p.ink); ctext(p, "GRAPH", 164, 54, 1, p.paper); ctext(p, "POM", 164, 68, 2, p.paper);
+    p.line(200, 68, 222, 68); p.dot(219, 66); p.dot(219, 70);
+    p.box(224, 22, 86, 94); ctext(p, "138 WORDS", 267, 28);
+    const u = e(1, 2);
+    [["FRUITY", 56], ["FLORAL", 48], ["GREEN", 38], ["WOODY", 22]].forEach(([nm, w], i) => {
+      p.text(nm, 230, 42 + i * 18); p.fill(230, 50 + i * 18, w * u, 6, P.g50); p.frame(230, 50 + i * 18, 70, 6);
+    });
+    if (T >= 5) {
+      p.box(10, 124, 300, 34);
+      ctext(p, "HELD OUT BY ANALOGUE FAMILIES (TANIMOTO 0.70)", 160, 132);
+      ctext(p, "NO CLOSE COUSINS SHARED BETWEEN TRAIN AND TEST", 160, 144);
+    }
+  } else if (T < 22) {
+    // Unfamiliar molecules (<0.5 sim): MW floor 0.66, RF 0.74, Lookup-W 0.78, POM 0.85 (+0.08) + H2S callout
+    p.box(10, 18, 188, 142);
+    p.text("UNFAMILIAR MOLS (SIM UNDER 0.5)", 16, 25);
+    const u = e(11.5, 2.2), baseY = 142;
+    const bars = [["MW", 40, "0.66", P.g12], ["RF", 62, "0.74", P.g25], ["LOOK-W", 74, "0.78", P.g50], ["POM", 96, "0.85", p.ink]];
+    bars.forEach(([nm, h, v, pat], i) => {
+      const bx = 22 + i * 44, hh = h * u;
+      p.fill(bx, baseY - hh, 24, hh, pat); p.frame(bx, baseY - hh, 24, hh);
+      ctext(p, v, bx + 12, baseY - hh - 8); ctext(p, nm, bx + 12, 146);
+    });
+    p.box(206, 18, 104, 70);
+    ctext(p, "POM OVER LOOKUP", 258, 28);
+    ctext(p, "+0.08 AUC", 258, 44, 2);
+    ctext(p, "0.881 OVERALL", 258, 70);
+    if (T >= 16) {
+      p.box(206, 94, 104, 66, p.ink);
+      ctext(p, "HARD BLIND SPOT:", 258, 101, 1, p.paper);
+      ctext(p, "H2S (NO BONDS)", 258, 115, 1, p.paper);
+      ctext(p, "PREDICTED", 258, 129, 1, p.paper);
+      ctext(p, "ODORLESS: 92%", 258, 142, 1, p.paper);
+    }
+  } else {
+    // Milestones 6 & 7: ceiling = incompleteness (0.823 extra-pos), PU-EM +0.0055 closed
+    p.box(10, 18, 146, 142);
+    ctext(p, "M6: THE CEILING", 83, 25);
+    p.oval(62, 74, 34, 28, P.g12); p.oval(104, 74, 34, 28, P.g25);
+    p.fill(36, 69, 14, 11, p.paper); p.text("GS", 39, 72);
+    p.fill(115, 69, 14, 11, p.paper); p.text("LF", 118, 72);
+    p.fill(74, 69, 18, 11, p.paper); ctext(p, "33%", 83, 72);
+    ctext(p, "SHARED POSITIVES", 83, 110);
+    ctext(p, "YET EXTRA-POS AUC:", 83, 126);
+    ctext(p, "0.823 (INCOMPLETE!)", 83, 138);
+    p.box(164, 18, 146, 142);
+    ctext(p, "M7: PU-EM LOSS", 237, 25);
+    if (T >= 25.5 || t === null) {
+      p.text("GS TO LF: +0.0055", 174, 48);
+      p.text("LF TO GS: +0.0027", 174, 62);
+      p.text("BAR WAS:  +0.0100", 174, 76);
+      p.box(176, 92, 122, 24, p.ink); ctext(p, "STOP: LOSS CLOSED", 237, 101, 1, p.paper);
+      p.text("PLAIN BCE CUTS", 174, 128);
+      p.text("BRIER BY 27-40%", 174, 140);
+    }
+  }
+  const caps = T < 11 ? ["SKIP RECEPTORS: MAP MOLECULE STRUCTURE DIRECTLY TO SMELL WORDS.", "ESTABLISHED: TESTED WITH ANALOGUE FAMILIES HELD OUT."]
+    : T < 22 ? ["GRAPH POM BEATS LOOKUP (+0.08) FAR OUT, BUT CALLS H2S ODORLESS.", "ESTABLISHED: REAL SIGNAL, WITH A BOND-BASED BLIND SPOT."]
+    : ["TWO DATABASES AGREE ON 33%, YET POM RANKS MISSED LABELS AT 0.823.", "ESTABLISHED: INCOMPLETE LABELS. PU-EM ADDS ONLY +0.0055."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 14. one nose at a time (sw-odor-judge) ---------- */
+function judge(p, t) {
+  const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("SW-ODOR-JUDGE: CAN WE PREDICT ONE PERSON?", 8, 5);
+  if (T < 9) {
+    // 55 people, Keller 2016, rule 7 ceiling first
+    p.box(10, 18, 300, 142);
+    p.text("KELLER 2016: 55 PEOPLE, 1.43 MILLION ROWS", 18, 25);
+    for (let i = 0; i < 55; i++) {
+      if (T < 0.5 + i * 0.06 && t !== null) break;
+      const cx = 24 + (i % 11) * 26, cy = 48 + Math.floor(i / 11) * 18;
+      p.oval(cx, cy, 5, 5, i % 4 === 0 ? P.g50 : p.paper);
+      p.dot(cx - 2, cy - 1); p.dot(cx + 2, cy - 1);
+    }
+    if (T >= 4.5) {
+      p.box(22, 132, 276, 22, p.ink);
+      ctext(p, "RULE 7: MEASURE SELF-RELIABILITY CEILING FIRST", 160, 140, 1, p.paper);
+    }
+  } else if (T < 20) {
+    // Ceiling 0.51 vs Floor(c) 0.50 -> headroom +0.02 -> stability 0.17 vs 0.30 -> STOP
+    p.box(10, 18, 146, 142);
+    ctext(p, "CEILING VS FLOOR", 83, 25);
+    const u = e(9.5, 2), baseY = 142;
+    const hCeil = 76 * u, hFlr = 73 * u;
+    p.fill(26, baseY - hCeil, 36, hCeil, P.g50); p.frame(26, baseY - hCeil, 36, hCeil);
+    p.fill(88, baseY - hFlr, 36, hFlr, P.g25); p.frame(88, baseY - hFlr, 36, hFlr);
+    ctext(p, "0.51", 44, baseY - hCeil - 8); ctext(p, "SELF", 44, 148);
+    ctext(p, "0.50", 106, baseY - hFlr - 8); ctext(p, "AVG 54", 106, 148);
+    if (T >= 13) ctext(p, "HEADROOM: +0.02", 83, 40);
+
+    p.box(164, 18, 146, 142);
+    ctext(p, "MILESTONE 1 GATE", 237, 25);
+    if (T >= 13) {
+      tick(p, 172, 42); p.text("CEILING: 36/55 PASS", 186, 43);
+      cross(p, 172, 62); p.text("STABILITY: 0.17 FAIL", 186, 63);
+      cross(p, 172, 82); p.text("HEADROOM: +0.02 FAIL", 186, 83);
+      p.box(176, 108, 122, 36, p.ink);
+      ctext(p, "VERDICT: STOP", 237, 117, 1, p.paper);
+      ctext(p, "NO PLEASANTNESS JUDGE", 237, 130, 1, p.paper);
+    }
+  } else {
+    // Concentration drives detection (88% vs 63%), not pleasantness (0.6%)
+    p.box(10, 18, 300, 142);
+    p.text("WHAT CONCENTRATION ACTUALLY CHANGES:", 18, 26);
+    const u = e(20.5, 2);
+    p.text("DETECTION RATE (HIGH VS LOW DILUTION):", 18, 46);
+    p.fill(18, 56, 240 * 0.88 * u, 12, p.ink); p.frame(18, 56, 240, 12); p.text("88%", 266, 59);
+    p.fill(18, 72, 240 * 0.63 * u, 12, P.g50); p.frame(18, 72, 240, 12); p.text("63%", 266, 75);
+    p.text("PLEASANTNESS VARIANCE EXPLAINED:", 18, 98);
+    p.fill(18, 108, Math.max(2, 240 * 0.006 * u), 12, p.ink); p.frame(18, 108, 240, 12); p.text("0.6%", 266, 111);
+    if (T >= 24.5 || t === null) {
+      ctext(p, "FOUNDING RULE: NEVER USED TO SCORE PEOPLE", 160, 134);
+      ctext(p, "STOPPING EARLY IS A REAL RESULT", 160, 146);
+    }
+  }
+  const caps = T < 9 ? ["PEOPLE DIFFER IN SMELL GENES. COULD WE PREDICT ONE PERSON?", "ESTABLISHED: 55 PEOPLE IN KELLER 2016. CEILING FIRST."]
+    : T < 20 ? ["SELF-RELIABILITY IS 0.51. THE OTHER 54 PEOPLE ALREADY HIT 0.50.", "ESTABLISHED: +0.02 HEADROOM. STOP ON PLEASANTNESS."]
+    : ["CONCENTRATION DRIVES DETECTION (88% VS 63%), NOT LIKING (0.6%).", "ESTABLISHED: HONEST NEGATIVE RESULT. NEVER SCORES PEOPLE."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+const SCENES = { sniff, learn, breath: breathScene, chroma, gut, ring, trouble, baseline, proof, suite, biomimetic, ppb, qsor, judge };
+
+/* ---------- sound: a few synthesised cues, off by default ---------- */
+const soundBox = $("#sound");
+let ac = null, master = null, sfx = null;
+function audio() {
+  if (!soundBox.checked) return null;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    if (!master) {
+      const lim = ac.createDynamicsCompressor(); lim.threshold.value = -12; lim.ratio.value = 8;
+      master = ac.createGain(); master.gain.value = 0.12; master.connect(lim); lim.connect(ac.destination);
+      sfx = ac.createGain(); sfx.gain.value = 1; sfx.connect(master);
+    }
+    return ac;
+  } catch (e) { return null; }
+}
+function duck(on) { if (!ac || !sfx) return; const now = ac.currentTime; sfx.gain.cancelScheduledValues(now); sfx.gain.setTargetAtTime(on ? 0.9 : 1, now, 0.08); }
+function tone(f, s, d, type = "sine", g = 0.5, f2) {
+  const o = ac.createOscillator(), gg = ac.createGain(), t0 = ac.currentTime + s;
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+  gg.gain.setValueAtTime(0.0001, t0); gg.gain.exponentialRampToValueAtTime(g, t0 + Math.min(0.008, d / 4)); gg.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  o.connect(gg); gg.connect(sfx); o.start(t0); o.stop(t0 + d + 0.02);
+}
+const ding = f => { tone(f, 0, 0.5, "sine", 0.4); tone(f * 2, 0, 0.3, "sine", 0.1); };
+const pop = f => tone(f, 0, 0.09, "sine", 0.4, f * 0.4);
+const CUES = {
+  sniff: [[26, 5, () => ding(523)], [26, 10, () => ding(659)], [26, 17, () => ding(523)], [26, 19, () => { ding(784); ding(988); }], [26, 21, () => tone(392, 0, 0.8, "triangle", 0.3)]],
+  learn: [[28, 8, () => pop(300)], [28, 10.5, () => ding(659)], [28, 14, () => ding(440)], [28, 15.2, () => ding(494)], [28, 16.4, () => ding(523)], [28, 17.6, () => ding(587)], [28, 18.8, () => ding(659)], [28, 20.5, () => tone(220, 0, 0.5, "triangle", 0.3, 180)]],
+  breath: [[30, 1, () => pop(280)], [30, 3, () => pop(320)], [30, 5, () => pop(360)], [30, 9, () => ding(440)], [30, 17, () => { tone(262, 0, 1, "sine", 0.3); tone(330, 0.05, 1, "sine", 0.25); tone(392, 0.1, 1, "sine", 0.2); }]],
+  chroma: [[30, 1, () => pop(260)], [30, 6, () => pop(340)], [30, 10.7, () => ding(440)], [30, 13.3, () => ding(523)], [30, 16.3, () => ding(659)], [30, 18.4, () => pop(300)], [30, 24.5, () => tone(660, 0, 0.5, "triangle", 0.3, 440)]],
+  gut: [[28, 1, () => pop(240)], [28, 10, () => ding(392)], [28, 20.5, () => tone(220, 0, 0.7, "triangle", 0.3, 160)]],
+  ring: [[30, 2, () => pop(280)], [30, 3.5, () => pop(320)], [30, 5, () => pop(360)], ...[0, 1, 2, 3, 4, 5].map(k => [30, 8 + k * 1.3, () => pop(300 + k * 40)]), [30, 16, () => tone(300, 0, 0.4, "triangle", 0.3, 220)], [30, 23, () => ding(523)]],
+  trouble: [[32, 1, () => tone(300, 0, 0.3, "triangle", 0.3, 220)], [32, 8, () => tone(300, 0, 0.3, "triangle", 0.3, 220)], [32, 15, () => tone(300, 0, 0.3, "triangle", 0.3, 220)], [32, 22, () => tone(300, 0, 0.5, "triangle", 0.3, 180)]],
+  baseline: [[34, 11.5, () => pop(300)], [34, 18, () => ding(523)], [34, 26, () => tone(660, 0, 0.5, "triangle", 0.3, 440)]],
+  proof: [0, 1, 2, 3, 4].map(i => [28, 0.4 + i * 4.5, () => ding(440 + i * 50)]).concat([[28, 22, () => { tone(262, 0, 1, "sine", 0.3); tone(330, 0.05, 1, "sine", 0.25); }]]),
+  suite: [[30, 0.6, () => pop(280)], [30, 4.1, () => pop(320)], [30, 7.6, () => pop(360)], [30, 11.1, () => pop(400)], [30, 16.4, () => ding(523)], [30, 24.8, () => ding(659)]],
+  biomimetic: [[30, 1, () => pop(280)], [30, 9.5, () => tone(300, 0, 0.4, "triangle", 0.3, 220)], [30, 19.3, () => tone(240, 0, 0.5, "triangle", 0.3, 170)]],
+  ppb: [[32, 1, () => pop(300)], [32, 9.5, () => ding(523)], [32, 13, () => tone(300, 0, 0.4, "triangle", 0.3, 190)], [32, 20.5, () => tone(260, 0, 0.5, "triangle", 0.3, 170)]],
+  qsor: [[34, 1, () => pop(300)], [34, 11.5, () => ding(659)], [34, 16, () => tone(280, 0, 0.4, "triangle", 0.3, 200)], [34, 22.5, () => ding(523)], [34, 25.5, () => tone(240, 0, 0.5, "triangle", 0.3, 180)]],
+  judge: [[30, 1, () => pop(280)], [30, 9.5, () => ding(440)], [30, 13, () => tone(260, 0, 0.6, "triangle", 0.3, 180)], [30, 20.5, () => ding(523)]]
+};
+function playCues(f, prev, T) {
+  for (const [per, at, fn] of CUES[f.cv.dataset.scene] || []) {
+    const a = prev % per, b = T % per;
+    if (b >= a ? a < at && at <= b : at > a || at <= b) fn();
+  }
+}
+soundBox.addEventListener("change", () => { if (soundBox.checked) audio(); else if (ac) ac.suspend(); });
+
+/* ---------- drawing loop ---------- */
+let INK = "#000", PAPER = "#fff";
+const readColors = () => { INK = COLOUR ? "#000000" : tok("--ink"); PAPER = COLOUR ? "#FFFFFF" : tok("--paper"); };
+const figs = [...document.querySelectorAll("canvas[data-scene]")].map(cv => ({ cv, fn: SCENES[cv.dataset.scene], t0: null, vis: false }));
+const drawAt = (f, t) => f.fn(painter(f.cv, INK, PAPER), t);
+const drawAll = () => figs.forEach(f => drawAt(f, f.t0 === null || reduce ? null : (performance.now() - f.t0) / 1000));
+readColors();
+const colourBox = document.getElementById("colour");
+colourBox.checked = COLOUR; root.classList.toggle("colour", COLOUR);
+colourBox.addEventListener("change", () => {
+  COLOUR = colourBox.checked; root.classList.toggle("colour", COLOUR);
+  try { localStorage.setItem("fw-colour", COLOUR ? "1" : "0"); } catch (e) {}
+  readColors(); drawAll();
+});
+drawAll();
+const onTheme = () => { readColors(); drawAll(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", onTheme);
+new MutationObserver(onTheme).observe(root, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
+if (!reduce && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { const f = figs.find(g => g.cv === e.target); if (f) { f.ratio = e.intersectionRatio; f.vis = f.ratio >= 0.25; } }), { threshold: [0, 0.25, 0.5, 0.75, 1] });
+  figs.forEach(f => { f.ratio = 0; f.pt = null; io.observe(f.cv); });
+  let last = 0;
+  const tick = now => {
+    requestAnimationFrame(tick);
+    if (now - last < 66) return; last = now;
+    const seen = figs.filter(f => f.vis), lead = seen.reduce((a, f) => (!a || f.ratio > a.ratio ? f : a), null);
+    for (const f of seen) {
+      if (f.t0 === null) f.t0 = now;
+      const T = f.seg ? Math.min(f.seg.a + (now - f.seg.t0) / 1000 * f.seg.k, f.seg.b) : (now - f.t0) / 1000;
+      drawAt(f, T);
+      if (f === lead && audio()) { if (f.pt !== null) playCues(f, f.pt, T); f.pt = T; } else f.pt = null;
+    }
+    for (const f of figs) if (!f.vis) f.pt = null;
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- narration: captions plus recorded audio, falling back to the browser's voice ---------- */
+const AUDIO_VERSION = 1;
+const NARR = {
+  sniff: [
+    "Your nose has hundreds of kinds of smell receptor. No single one names a smell. The pattern across all of them does.",
+    "An electronic nose copies that idea. A row of gas sensors, each reacting a little differently to the same air.",
+    "One smell makes one pattern of ups and downs. Another smell makes a different one. That pattern is a smell print.",
+    "Show the software enough labelled examples, and it learns which print belongs to which smell. Then it can name a new one.",
+    "The idea isn't new. It was first proposed in 1982."
+  ],
+  learn: [
+    "To teach it, you give it labelled samples. Coffee, orange, beer, cake, wine. Each one lands in its own patch.",
+    "A new sample arrives. The software asks which patch it sits nearest, and names it.",
+    "In a 2026 laboratory test, a six-sensor array sorted five very different smells with about ninety-eight to a hundred percent accuracy.",
+    "But those were strong, very different smells, in a controlled setting. That's not a health test."
+  ],
+  breath: [
+    "Your breath already carries chemistry from three places. Sulfur gases from the mouth. Hydrogen and methane from gut bacteria. And alcohol, from the blood.",
+    "Each of these has a test. And each test looks for one thing.",
+    "An electronic nose would read the whole mix at once, as one pattern.",
+    "The hope is that patterns in breath could one day signal changes in health. That's plausible. It hasn't been shown for you, at home."
+  ],
+  chroma: [
+    "There's another way to read breath. A clinic instrument called OralChroma takes a small sample in a syringe, and separates the gases before measuring them.",
+    "Three sulfur gases come out one at a time: hydrogen sulfide, methyl mercaptan and dimethyl sulfide, in about four minutes. That's the maker's specification, not independent evidence.",
+    "It's used in dental studies. One small study used it after professional cleaning, with a strict morning routine: no food, no brushing, mouth sealed first.",
+    "What we haven't found is how much one person's readings vary from day to day. And it's clinic equipment, not a home device."
+  ],
+  gut: [
+    "A sensor can even be swallowed. A capsule about two and a half centimetres long measures gas as it travels through the gut.",
+    "In pilot studies in people, a capsule that reads hydrogen, carbon dioxide and oxygen was used to look at how dietary fibre changes gas production.",
+    "A capsule for hydrogen sulfide has also been built. But checking that it works inside a body is still pending."
+  ],
+  ring: [
+    "Electronic noses are moving onto the body. A 2026 study put a tiny gas sensor in a ring, to read odour from the skin of the finger.",
+    "In six healthy volunteers, each eating or drinking one standard portion, the ring's pattern sorted six kinds of food and drink, with about ninety-eight percent accuracy.",
+    "But that figure comes from one person's data, for single meals. We found no repeat days or weeks. And one dose of alcohol says nothing about low-level drinking, or false alarms.",
+    "It reads skin odour for diet and activity. Not breath, and not bad breath. A promising direction, with small, early evidence."
+  ],
+  trouble: [
+    "So why isn't one in every bathroom? Cheap sensors react to many gases at once, and their baseline drifts over weeks.",
+    "Two different gases can give the same reading.",
+    "Breath is warm and wet, and humidity and temperature can throw a sensor off.",
+    "A result that works on a lab bench has to survive a real home. We haven't found a study showing that yet, for health."
+  ],
+  baseline: [
+    "Here's a blind spot. Our own noses adapt to a steady smell until we stop noticing it. A meter keeps reading.",
+    "That points to the most promising use. Not, what disease do I have? But, has my own pattern changed?",
+    "Same device, same time of day, same conditions, many repeats. First, learn your normal range, including its noise.",
+    "A reading outside your own normal is a prompt to ask a question, not a diagnosis. And we haven't found a home device shown to do this."
+  ],
+  proof: [
+    "What would convince us? First, it must match a reference method.",
+    "Second, it must give the same answer on repeat, in the same person.",
+    "Third, different devices must agree.",
+    "Fourth, a blind test against real outcomes.",
+    "And fifth, people must actually do better with it.",
+    "Until then, an electronic nose is a promising instrument, not a diagnosis. Ask for the evidence."
+  ],
+  suite: [
+    "Before buying hardware, we built a software-defined electronic nose suite: four open projects testing four distinct claims on published data.",
+    "sw-enose models biology stage by stage. sw-ppb asks if sensors can resolve breath concentrations. sw-qsor maps structure straight to smell. And sw-odor-judge tests whether one person's taste is predictable.",
+    "Every project obeys five rules learned from real mistakes: count distinct molecules and people, measure the chemistry-free floor first, and hold out analogue families or time batches.",
+    "Pass and fail bars are fixed in writing before any code runs, and negative results are kept with the same care as positive ones."
+  ],
+  biomimetic: [
+    "sw-enose copies biology stage by stage: air dissolving into mucus, activating receptors, then the fruit fly's neural processing. Biological normalisation helps sensor drift, while a simple high-pass filter beats biological synaptic depression.",
+    "Then we audited the receptor stage. Twenty-four thousand seven hundred published receptor pairs turned out to rest on just a hundred and eighty distinct molecules, and seven hundred and nineteen of a thousand and twenty receptors have zero known agonists.",
+    "Six independent routes to predicting receptor responses all failed, including a learned odour-map embedding. On current public data, receptor prediction is closed: the constraint is missing measurements, not features."
+  ],
+  ppb: [
+    "Breath diagnosis asks how much gas is there: healthy hydrogen sulfide averages around sixty-three parts per billion against a hundred and eighty-eight in halitosis, roughly a three-fold ratio. Public sulfur sensor data stops at two to twenty-five parts per million, with no public sulfur measurements in the clinical decade.",
+    "On UCI's sixteen metal-oxide sensors for non-sulfur gases, freshly calibrated regression resolves one-point-three to one-point-five times within a single batch. But across thirty-six months of aging, uncalibrated drift destroys the three-fold bar.",
+    "On actual hydrogen sulfide and methyl mercaptan at two to twenty-five parts per million, no model clears three-fold under block hold-out, and clean air before the gas is even released scores almost the same, exposing baseline carryover. By Rule 7, a failure at parts per million transfers down to parts per billion."
+  ],
+  qsor: [
+    "sw-qsor skips receptors and maps molecular structure straight to a hundred and thirty-eight odour words across nearly five thousand molecules, holding out whole families of chemical analogues.",
+    "On unfamiliar molecules below zero-point-five similarity, a fingerprint forest did no better than neighbour lookup. Reimplementing OpenPOM's graph network kept zero-point-eight-eight-one AUC and beat lookup by zero-point-zero-eight, though its bond-based readout calls single-atom hydrogen sulfide odorless at ninety-two percent.",
+    "Measuring the ceiling showed GoodScents and Leffingwell overlap on only thirty-three percent of positive labels, yet a model trained on one ranks the other's unmentioned positives at zero-point-eight-two-three. The gap is incomplete annotation, not subjectivity, and positive-unlabelled EM training added at most half a point, closing the loss-function route on ranking."
+  ],
+  judge: [
+    "Because smell receptor genes vary between people, sw-odor-judge asked whether one person's pleasantness rating is predictable at all, using Keller and Vosshall's fifty-five-person dataset and measuring the ceiling before building any model.",
+    "Each person's own repeat reliability had a median correlation of zero-point-five-one, while the average of the other fifty-four people already hit zero-point-five-zero, leaving headroom of just zero-point-zero-two. Cross-dilution stability was zero-point-one-seven against a zero-point-three bar, so the pleasantness judge stopped at Milestone 1.",
+    "Concentration strongly drives whether you detect a smell, eighty-eight percent versus sixty-three, but explains under one percent of how much you like it. And by founding rule, the project is never used to score or rank people."
+  ]
+};
+// the scene clock (seconds) at the start of each line; the extra last value is where the last line holds
+const SYNC = {
+  sniff: [0, 5, 10, 15, 20, 25.9], learn: [0, 7.5, 13.5, 20, 27.9], breath: [0, 9, 16, 22, 29.9],
+  chroma: [0, 7.5, 18, 24.5, 29.9], gut: [0, 10, 19.5, 27.9], ring: [0, 8, 16, 23, 29.9], trouble: [0, 8, 15, 22, 31.9], baseline: [0, 11, 17.5, 25.5, 33.9], proof: [0, 4.5, 9, 13.5, 18, 22, 27.9],
+  suite: [0, 7.5, 16, 24, 29.9], biomimetic: [0, 9, 19, 29.9], ppb: [0, 9, 20, 31.9], qsor: [0, 11, 22, 33.9], judge: [0, 9, 20, 29.9]
+};
+// length in seconds of each recorded line, so the picture runs at the speed of the voice
+const DUR = {"sniff":[7.68,7.12,7.8,8.2,4.28],"learn":[7.88,5.8,8.8,6.52],"breath":[9.52,4.44,4.36,7.84],"chroma":[8.4,12.36,8.6,7.68],"gut":[7.28,10.04,6.44],"ring":[9.16,10.24,11.16,8.72],"trouble":[8.64,2.92,5.8,6.28],"baseline":[7.68,6.88,7.84,8.0],"proof":[4.48,4.92,2.88,3.52,3.96,6.92]};
+const voiceBox = $("#voice"), tourBtn = $("#tour");
+const speech = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let voice = null, token = 0, touring = false, cur = null;
+const pickVoice = () => { if (!speech) return; const vs = speechSynthesis.getVoices(); voice = ["en-AU", "en-GB", "en-US", "en"].map(l => vs.find(v => v.lang.replace("_", "-").startsWith(l))).find(Boolean) || null; };
+if (speech) { pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function say(line, src) {
+  return new Promise(res => {
+    const est = Math.max(1800, line.split(/\s+/).length * 420);
+    if (!voiceBox.checked) { setTimeout(res, est); return; }
+    const speak = () => {
+      if (!speech) { setTimeout(res, est); return; }
+      const u = new SpeechSynthesisUtterance(line); u.rate = 0.95; if (voice) { u.voice = voice; u.lang = voice.lang; }
+      let done = false, tm; const fin = () => { if (!done) { done = true; clearTimeout(tm); res(); } };
+      u.onend = fin; u.onerror = fin; tm = setTimeout(fin, est * 2.5 + 3000); speechSynthesis.speak(u);
+    };
+    const a = new Audio(src); a.volume = 0.7; cur = a;
+    let over = false; const fallback = () => { if (!over) { over = true; speak(); } };
+    a.onended = () => { if (!over) { over = true; res(); } }; a.onerror = fallback; a.play().catch(fallback);
+  });
+}
+function releaseSeg(f) { if (!f.seg) return; const T = Math.min(f.seg.a + (performance.now() - f.seg.t0) / 1000 * f.seg.k, f.seg.b); f.t0 = performance.now() - T * 1000; f.seg = null; f.pt = null; }
+function stopNarration() { figs.forEach(releaseSeg); duck(false); token++; if (speech) speechSynthesis.cancel(); if (cur) { const c = cur; cur = null; c.pause(); c.dispatchEvent(new Event("ended")); } figs.forEach(g => { g.btn.textContent = "▶ Narrate"; }); }
+async function narrate(f) {
+  stopNarration(); const my = token; duck(true);
+  f.btn.textContent = "■ Stop";
+  const scene = f.cv.dataset.scene, lines = NARR[scene] || [];
+  for (let i = 0; i < lines.length; i++) {
+    if (my !== token) return false;
+    f.txt.textContent = lines[i];
+    const sy = SYNC[scene];
+    if (sy) { const b = sy[i + 1] - 0.05, D = (DUR[scene] || [])[i]; f.seg = { a: sy[i], b, t0: performance.now(), k: D ? clamp((b - sy[i]) / D, 0.5, 2.5) : 1 }; f.pt = null; }
+    await say(lines[i], `audio/${scene}-${i}.ogg?v=${AUDIO_VERSION}`);
+    if (my !== token) return false;
+    await sleep(300);
+  }
+  f.btn.textContent = "▶ Narrate"; releaseSeg(f); duck(false); return true;
+}
+figs.forEach(f => {
+  const bar = document.createElement("div"); bar.className = "vo";
+  bar.innerHTML = '<button type="button" class="mac-btn">▶ Narrate</button><p class="vo-text" aria-live="polite">Press Narrate to hear this scene.</p>';
+  f.cv.closest("figure").querySelector(".win").after(bar);
+  f.btn = bar.querySelector("button"); f.txt = bar.querySelector("p");
+  f.btn.addEventListener("click", () => { if (f.btn.textContent.startsWith("■")) stopNarration(); else narrate(f); });
+});
+tourBtn.addEventListener("click", async () => {
+  if (touring) { touring = false; stopNarration(); tourBtn.textContent = "▶ Play narrated tour"; return; }
+  touring = true; tourBtn.textContent = "■ Stop tour";
+  for (const f of figs) {
+    if (!touring) break;
+    f.cv.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); await sleep(900);
+    if (!touring) break;
+    if (!(await narrate(f))) break;
+  }
+  touring = false; tourBtn.textContent = "▶ Play narrated tour";
+});
+
+/* ---------- testing hooks: ?still=scene&t=seconds draws one big frame; window.__enose lists any glyphs the font lacks ---------- */
+window.__enose = { missing, SCENES, NARR, SYNC };
+const q = new URLSearchParams(location.search);
+if (q.get("still") && SCENES[q.get("still")]) {
+  const cv = document.createElement("canvas"); cv.width = 320; cv.height = 200;
+  cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;background:#fff;z-index:99";
+  document.body.appendChild(cv);
+  SCENES[q.get("still")](painter(cv, "#141414", "#fbfbf8"), +q.get("t") || 0);
+  document.title = "STILL " + [...missing].join("");
+}
+})();
+</script>
+</body>
+</html>

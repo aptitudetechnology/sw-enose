@@ -203,9 +203,12 @@ table in `sw-ppb/reports/01_ppb_resolution.csv`).
 - **MIUN Sulfur** (4 vendor-ppm sensors, 654,440 1-Hz rows → **132 exposures** over 7.5 days,
   2–25 ppm): `CH3SH` 76 exposures (6 blocks, 19 concentrations, RH 19–51%, T 21.9–24.2 °C);
   `H2S` 56 exposures (6 blocks, 19 concentrations, RH 15–50%, T 22.2–23.2 °C).
-- **Low-decade check:** **ZERO public measurements** exist in the clinical `8–112 ppb` range
-  (lowest measurement anywhere is `1.0 ppm` in UCI and `2.0 ppm` in MIUN — 9× to 250× above
-  clinical cutoffs).
+- **Low-decade check:** **ZERO measurements in the tested datasets** exist in the clinical
+  `8–112 ppb` range (lowest measurement is `1.0 ppm` in UCI Drift and `2.0 ppm` in MIUN — 9×
+  to 250× above clinical cutoffs). A follow-up literature check (5 Dec 2026) confirmed newer
+  ppb-level MOX benchmarks exist for *non-sulfur* solvents (e.g. UCI GSA-LC, Zhao et al. 2023,
+  50–200 ppb across 6 solvents, 5 replicates each, no multi-month drift), while public breath
+  sulfur (H₂S/CH₃SH/DMS) sensor datasets still stop at `2–25 ppm`.
 
 ### 2. UCI Drift: within-batch resolution (median $R_{95}^{\text{emp}}$ across eligible batches)
 
