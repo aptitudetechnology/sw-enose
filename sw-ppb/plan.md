@@ -186,3 +186,97 @@ does not make the ppb case.
 4. **MIUN sample size (132 exposures):** evaluated via leave-one-block-out CV (6 blocks per
    gas, zero within-block leakage) plus chronological forward split, with exact exposure counts
    and clean-air negative control printed beside every figure.
+
+---
+
+## Milestone 1 results (5 Dec 2026)
+
+Run once via `python demo_ppb_resolution.py` against commit `4149174` (plan unmodified; full
+table in `sw-ppb/reports/01_ppb_resolution.csv`).
+
+### 1. Counting & low-decade check
+
+- **UCI Drift** (16 MOX sensors, 128 features, 13,910 rows, 10 batches over 36 months, ppmv):
+  ranges `[1.0, 230]` to `[10.0, 1000]` ppm; eligible within-batch slices (`n ≥ 15` and `≥ 3`
+  distinct concentrations): **38 / 60** `(gas, batch)` slices (4–8 batches per gas; Toluene
+  absent from batches 3–5).
+- **MIUN Sulfur** (4 vendor-ppm sensors, 654,440 1-Hz rows → **132 exposures** over 7.5 days,
+  2–25 ppm): `CH3SH` 76 exposures (6 blocks, 19 concentrations, RH 19–51%, T 21.9–24.2 °C);
+  `H2S` 56 exposures (6 blocks, 19 concentrations, RH 15–50%, T 22.2–23.2 °C).
+- **Low-decade check:** **ZERO public measurements** exist in the clinical `8–112 ppb` range
+  (lowest measurement anywhere is `1.0 ppm` in UCI and `2.0 ppm` in MIUN — 9× to 250× above
+  clinical cutoffs).
+
+### 2. UCI Drift: within-batch resolution (median $R_{95}^{\text{emp}}$ across eligible batches)
+
+| Gas (eligible batches) | Mode | Floor | `ridge` | `knn` | `gbdt` |
+|---|---|---:|---:|---:|---:|
+| Ethanol (7) | 5-fold / LOCO | 17.27× / 10.96× | **1.31× / 1.92×** | 1.48× / 3.03× | 1.59× / 3.33× |
+| Ethylene (6) | 5-fold / LOCO | 17.12× / 7.96× | 2.11× / **1.96×** | **1.26×** / 2.48× | 1.35× / 2.20× |
+| Ammonia (7) | 5-fold / LOCO | 5.01× / 4.30× | 1.37× / **1.56×** | 1.54× / 1.99× | **1.31×** / 2.30× |
+| Acetaldehyde (6) | 5-fold / LOCO | 13.70× / 4.97× | **1.19× / 1.47×** | 1.80× / 2.12× | 2.35× / 5.12× |
+| Acetone (8) | 5-fold / LOCO | 4.51× / 3.84× | **1.24× / 1.32×** | 1.38× / 1.80× | 1.36× / 1.83× |
+| Toluene (4) | 5-fold / LOCO | 15.90× / 5.45× | **1.27× / 1.39×** | 1.35× / 2.35× | 1.76× / 2.32× |
+| **Median across 6 gases** | **5-fold / LOCO** | **14.8× / 5.2×** | **1.29× / 1.52×** | **1.43× / 2.24×** | **1.48× / 2.31×** |
+
+Within a single freshly calibrated batch at 10–1,000 ppm, the 16-sensor MOX array resolves well
+better than 3× (`1.29×` repeatability, `1.52×` leave-one-concentration-out interpolation for
+`ridge`, MdARE 3–8%).
+
+### 3. UCI Drift: degradation with time (train Batch 1 → Batches 2–10, support-matched)
+
+| Model | Slices ≤ 3.0× (`R95_tot`) | Batch 2 `R95_tot` range | Batch 10 `R95_tot` range (bias factor) | Failure mechanism |
+|---|---:|---|---|---|
+| `floor` | 2 / 38 | 3.73× – 15.35× | 3.71× – 20.58× | no sensor signal |
+| **`ridge`** | **0 / 38** | 4.52× – 337× | 24.1× – 26,826× (`bias 0.10–0.44`) | linear extrapolation of sensor drift explodes |
+| **`gbdt`** | **4 / 38** | 1.98× – 21.8× | 4.02× – 20.58× (`bias 0.40–1.04`) | fails 3× on 5/6 gases even by Batch 2 |
+| **`knn`** | **15 / 38** | 1.78× – 4.28× | 2.30× – 14.78× (`bias 0.39–1.08`) | most drift-tolerant, still fails 23/38 slices |
+
+*Support-matching diagnostic (Batch 10 GBDT):* without restricting to Batch 1's `[min, max]`
+concentration range, out-of-range clipping inflates Ethanol `4.57× → 12.95×`, Acetone
+`4.02× → 8.87×`, and Toluene `12.58× → 69.81×`.
+
+### 4. MIUN Sulfur: actual H₂S & CH₃SH (2–25 ppm, 7.5 days, leave-one-block-out CV)
+
+| Gas | Feature set | Floor (`R95_emp` / `tot`) | `ridge` (`emp` / `tot`) | `knn` (`emp` / `tot`) | `gbdt` (`emp` / `tot`) |
+|---|---|---:|---:|---:|---:|
+| **CH₃SH** (76 exp, 6 blk) | `sensors` | 7.84× / 7.80× | 13.52× / 11.71× | **3.25× / 3.06×** | 3.41× / 3.38× |
+| | `sensors+env` | — | 15.90× / 13.19× | 4.72× / 4.60× | 3.37× / 3.33× |
+| | `env_only` (RH+T floor) | — | 8.61× / 8.59× | 8.44× / 8.55× | 8.11× / 7.99× |
+| | **`pre_air_ctrl` (neg ctrl)** | — | 4.37× / 4.21× | **3.63× / 3.99×** | 4.24× / 4.28× |
+| | `forward_7.5d` (chron) | 6.67× / 6.62× | 889× / 512× | 3.00× / 2.98× | 6.67× / 6.62× |
+| **H₂S** (56 exp, 6 blk) | `sensors` | 7.22× / 7.05× | 13.29× / 8.09× | **3.43× / 3.27×** | 5.10× / 5.38× |
+| | `sensors+env` | — | 23.07× / 10.95× | 4.03× / 4.14× | 5.07× / 5.21× |
+| | `env_only` (RH+T floor) | — | 7.11× / 7.30× | 9.59× / 10.95× | 7.66× / 7.79× |
+| | **`pre_air_ctrl` (neg ctrl)** | — | 4.41× / 3.82× | **3.29× / 3.68×** | 4.49× / 4.99× |
+| | `forward_7.5d` (chron) | 5.02× / 5.70× | 3.68× / 3.28× | 4.16× / 3.48× | 3.98× / 3.93× |
+
+**Three decisive findings on MIUN:**
+1. **Not a single comparator clears 3.0× under leave-one-block-out CV** for either H₂S (best
+   `3.27×` total / `3.43×` emp) or CH₃SH (best `3.06×` total / `3.25×` emp), even at 2–25 ppm
+   (18–250× above clinical cutoffs).
+2. **Negative-control catch (`pre_air_ctrl`):** clean-air features measured *before each gas
+   exposure starts* achieve `3.29×` emp (`3.68×` tot) on H₂S and `3.63×` emp (`3.99×` tot) on
+   CH₃SH with `knn` — virtually identical to the peak sensor responses (`3.43×` / `3.25×`)!
+   That shows sequential exposure carryover in the air baseline accounts for most of MIUN's
+   apparent gain over the `7.05×–7.80×` floor.
+3. **Humidity & temperature:** `env_only` sits right at the floor (`7.1×–11.0×`), so RH/T do
+   not leak concentration directly; however, sensor-only log-residuals correlate noticeably
+   with RH on CH₃SH (`r = −0.26` to `−0.31`) and with temperature on H₂S (`r = +0.33` to
+   `+0.34`), and adding RH+T to small-sample models did not improve `R95` (even across MIUN's
+   mild 15–51% RH lab range, far below saturated warm breath).
+
+### 5. Verdict under Rule 7
+
+- **UCI Drift (16-sensor MOX, non-sulfur, 10–1,000 ppm):** **NOT RULED OUT AT PPM within a
+  freshly calibrated batch** (`1.29×–1.52×`), **but uncalibrated sensor aging destroys 3×
+  resolution** (`0/38` slices for `ridge`, `4/38` for `gbdt`, `15/38` for `knn`). By Rule 7,
+  ppm resolution says **nothing** about 8–112 ppb feasibility.
+- **MIUN Sulfur (4 vendor-ppm sensors, actual H₂S & CH₃SH, 2–25 ppm):** **CLOSED for this
+  sensor class** — cannot reliably resolve a 3× ratio under block hold-out even at 2–25 ppm,
+  and the clean-air negative control (`3.29×–3.63×`) exposes sequential carryover. By Rule 7,
+  that negative transfers downward to 8–112 ppb.
+- **Overall takeaway:** Confirming breath-concentration (8–112 ppb) feasibility for H₂S,
+  CH₃SH, and (CH₃)₂S cannot be done from public datasets (zero data below 1 ppm); any real
+  instrument path requires (i) dedicated sub-ppm hardware measurements and (ii) active drift
+  recalibration, since uncalibrated MOX regression collapses within batches.
