@@ -1,7 +1,21 @@
 # sw-enose: a software-defined electronic nose
 
 A biomimetic, software-defined electronic nose: a virtual receptor array whose signal is processed
-the way animal noses process smell. **Everything here is modelled, not measured.**
+the way animal noses process smell. **Everything here is modelled in software on published data.**
+
+## The software-defined e-nose suite (5 Dec 2026)
+
+`sw-enose` grew into a four-project suite testing four distinct claims on public data:
+
+| Project | Input → Output | Claim | Status |
+|---|---|---|---|
+| **sw-enose** (this repo) | air → mucus → receptor → neural stages; MOX arrays | Biomimetic stages earn their place over generic baselines; receptors can be modelled | Biomimetic stages tie generic controls; **receptor prediction closed** (6 routes failed) |
+| [sw-ppb](sw-ppb/plan.md) (sub-project here) | MOX sensor arrays → gas concentration | Sensor arrays can resolve a 3× clinical breath ratio across drift | **M1 done**: MIUN sulfur class closed (Rule 7); uncalibrated 16-MOX drift fails 3× |
+| [sw-qsor](https://github.com/aptitudetechnology/sw-qsor) | molecular structure → 138 population descriptors | Structure maps directly to percept | **M1–M7 done**: OpenPOM beats lookup (`+0.081` far out); incompleteness dominates (`0.823`); PU-EM ranking closed |
+| [sw-odor-judge](https://github.com/aptitudetechnology/sw-odor-judge) | molecular structure → one person's response | The individual, not the average, is the predictable unit | **M1 STOP on pleasantness** (`+0.022` headroom, `0.169` stability); detection branch open |
+
+- **Unified technical report:** [`reports/suite-technical-report.md`](reports/suite-technical-report.md)
+- **Narrated 14-chapter visual explainer:** [`video/index.html`](video/index.html)
 
 Why biomimetic: the most capable noses are biological. We copy their architecture, stage by stage,
 and say for each stage how well the biology behind it is established.
@@ -15,7 +29,7 @@ and say for each stage how well the biology behind it is established.
 | How much the answers depend on what we don't know | — | Measured (`sw_enose/uncertainty.py`, `sw_enose/coverage.py`, `demo_uncertainty.py`), paired over 12 seeds. Efficacy matters strongly; convergence only at an extreme setting; adaptation marginally |
 | Is the pipeline using the information the receptors give it? | — | Measured (`sw_enose/separability.py`, `demo_ceiling.py`, `demo_stage5.py`). It was discarding more than half of it; with graded expansion weights it is now within ~0.02 of an optimal readout |
 | Air-to-mucus conversion (ppb in air to uM at the receptor) | Partly | Built and tested (`sw_enose/air.py`, `demo_air.py`). Gas-law and Henry's-law steps are arithmetic; constants for the six demo odorants are **real** (Sander v5.0.0, `data/henry/`), two of the six only as estimates. Equilibrium, mucus composition, uptake and kinetics are all still unmodelled |
-| Comparison with any real nose or sensor | No | Not started |
+| Comparison with real sensor datasets | Yes | Tested on UCI Gas Sensor Drift (36 months, 16 MOX), UCI Wind Tunnel (72 sensors), and MIUN Sulfur (2–25 ppm H₂S/CH₃SH) — see sections below and [`sw-ppb/plan.md`](sw-ppb/plan.md). Zero public sulfur data exists in the clinical `8–112 ppb` decade |
 
 ## Status labels (same as the Hygiene Trap pages)
 
@@ -611,6 +625,27 @@ One positive result survives. The chemistry-free floor is itself a decent predic
 0.75): **how broadly tuned a receptor is predicts its responses better than anything about the
 molecule does.** The binding data is the ceiling, and the way past it is measurement.
 
+## Closing the receptor route & testing breath concentration limits (18 Nov – 5 Dec 2026)
+
+- **Route 6 (learned odour-map embedding) closed (`sw-qsor` Milestone 5):** testing a strictly
+  held-out OpenPOM odour embedding on the `59` M2OR receptors with ≥ 5 positives scored `−0.0278`
+  AUC below `20` plain descriptors (`1/5` folds) and `0.494` on the `14` best-measured receptors
+  (`sw-qsor/plan-milestone-5.md`). Six independent routes to receptor prediction have now failed;
+  the constraint is missing deorphanisation measurements (`719 / 1,020` receptors have zero known
+  agonists), not features.
+- **Breath concentration limits (`sw-ppb` Milestone 1, [`sw-ppb/plan.md`](sw-ppb/plan.md)):**
+  testing whether public MOX arrays can resolve a `3×` breath concentration ratio (healthy `63 ppb`
+  vs halitosis `188 ppb` H₂S; cutoffs `8–112 ppb`). On UCI's 16 non-sulfur MOX sensors (`10–1,000
+  ppm`), freshly calibrated within-batch regression reaches `1.29×–1.52×`, but uncalibrated
+  36-month aging destroys the `3×` bar (`0/38` slices for ridge, `4/38` GBDT, `15/38` kNN). On
+  MIUN's 4 sensors for actual H₂S and CH₃SH (`2–25 ppm`), no model clears `3×` under block
+  hold-out (`3.27×` / `3.06×` best), and clean air measured *before* gas release scores nearly the
+  same (`3.29×` / `3.63×`), exposing baseline carryover. By Rule 7, a failure at ppm transfers
+  downward to ppb, closing this sensor class; zero public sulfur data exists below `2 ppm`.
+- **Unified synthesis & explainer:** [`reports/suite-technical-report.md`](reports/suite-technical-report.md)
+  synthesizes all four suite projects; [`video/index.html`](video/index.html) presents the full
+  14-chapter narrated visual walkthrough (with recorded Heart voice narration).
+
 ## Not done yet
 
 Published human detection thresholds in air for C3-C10, which is the next piece and the one the
@@ -623,5 +658,5 @@ matter. Nasal uptake and deposition. Sequence-to-receptor steps from genome data
 step), and any comparison with real sensor or gas-chromatography recordings.
 
 Run: `python3 demo.py`, `python3 demo_bio.py`, `python3 demo_m2or.py`, `python3 demo_mixture.py`,
-`python3 demo_air.py`, `python3 demo_uncertainty.py`, `python3 demo_acids.py` and
-`python3 -m pytest -q`.
+`python3 demo_air.py`, `python3 demo_uncertainty.py`, `python3 demo_acids.py`,
+`python3 sw-ppb/demo_ppb_resolution.py`, and `PYTHONPATH=sw-ppb .venv/bin/python -m pytest -q`.
