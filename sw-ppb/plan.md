@@ -1,8 +1,7 @@
 # sw-ppb, plan: can a sensor array resolve clinical breath concentrations?
 
-Written 18 Nov 2026, revised 4 Dec 2026 after model-free data audit of UCI Drift and MIUN
-Sulfur (before any code exists for this question). Writing it first means the counting rules
-below cannot be relaxed once a number disappoints.
+Written 18 Nov 2026, revised and fixed 5 Dec 2026 before any code ran. Writing it first means
+the counting and resolution rules below cannot be relaxed once a number disappoints.
 
 A sub-project of sw-enose, not a separate repository: it uses sw-enose's sensor datasets, its
 Henry's-law constants and its breath concentrations, and it answers a question about sw-enose's
@@ -69,10 +68,10 @@ Verified present on 18 Nov 2026:
 | `data/henry/sander_v5_subset.csv` | Henry's-law constants | air-to-liquid partitioning |
 | `data/thresholds/` | human detection thresholds (Abraham, sulfur, acids) | for comparison with instrument limits |
 
-**Licences must be settled before any figure is published.** The UCI drift page states CC BY 4.0
-*and* "exclusively for research purposes. Commercial purposes are fully excluded" — a
-contradiction sw-enose has already recorded in `sw_enose/sensors.py`. The MIUN dataset's terms
-have not been checked here and must be, with absence recorded as "not stated".
+**Licences (settled 5 Dec 2026):** The UCI drift page states CC BY 4.0 *and* "exclusively for
+research purposes. Commercial purposes are fully excluded" — a contradiction sw-enose already
+recorded in `sw_enose/sensors.py`. The MIUN dataset (Hussain 2023, `doi:10.5878/7zs8-5611`,
+recorded in `sw_enose/sulfur.py`) is **CC BY 4.0**. Neither archive is vendored.
 
 ## What sw-enose has already established, and must not be redone
 
@@ -98,27 +97,43 @@ built.
    measurements at the lowest decade present, and how that is distributed across the 10 time
    batches. If the low decade is empty, every later conclusion is an extrapolation and the plan
    says so.
-2. **The floor (rule 2).** Relative error of predicting each gas's mean concentration with no
-   sensor information, within batch and across batches.
-3. **Quantification within a batch.** Predict concentration from sensor features, scored as
-   **relative** error (and log-ratio error $|\log(\hat{c}/c)|$), because resolving a ratio needs
-   relative precision. Only batches with **≥ 3 distinct concentrations** for that gas are scored
-   (skipping single-concentration batches explicitly and counting them). Plain comparators
-   only, on features standardised with training statistics: nearest neighbour, linear
-   regression on log concentration, gradient boosting. No tuning.
+2. **The floor (rule 2).** Log-concentration error and resolvable ratio of predicting each
+   gas's training geometric mean concentration ($\exp(\operatorname{mean}(\log c_{\text{train}}))$)
+   with no sensor information at all, within batch and across batches (plus, on MIUN, a
+   clean-air `pre_features` negative control and a humidity+temperature-only environmental
+   floor).
+3. **Quantification within a batch (UCI) and leave-one-block-out (MIUN).** Predict $\log c$
+   from sensor features, scored as **relative** error (`MdARE`, $\text{RMSE}_{\log}$) and the
+   resolvable ratio below. On UCI, only `(gas, batch)` slices with **≥ 3 distinct
+   concentrations and ≥ 15 measurements** are scored (skipping sparse/single-concentration
+   batches explicitly and counting them), evaluated two ways: (a) 5-fold within-batch CV
+   (best-case repeatability at known concentrations) and (b) leave-one-concentration-out CV on
+   interior concentrations (calibration-curve interpolation). On MIUN, gases run in 12
+   contiguous blocks (`76` CH₃SH across 6 blocks, `56` H₂S across 6 blocks), so evaluation is
+   **leave-one-block-out CV** plus a chronological forward split (earlier half of blocks →
+   later half). Plain comparators only, on features standardised with training statistics:
+   `kNN(k=5)`, `Ridge(alpha=1.0)` on $\log c$, and `HistGradientBoostingRegressor(random_state=0)`.
+   No tuning, and every comparator is reported separately (no best-of-N selection).
 4. **The decisive statistic.** The **smallest concentration ratio distinguishable at 95%
-   confidence**, computed from the within-gas spread of log-concentration prediction residuals
-   ($\exp(2 \times 1.96\,\sigma_{\log})$ for two-sample separation, plus empirical 95th-percentile
-   pair-separation check so heavy tails are not masked by Gaussian assumptions). This is the
-   number the whole project turns on, because the diagnosis needs about 3×.
-5. **Degradation with time (support-matched).** The same statistic trained on batch 1 and
+   confidence ($R_{95}$)** from out-of-fold log-residuals $e_i = \log(\hat{c}_i / c_i)$:
+   - **Precision / spread ratio (primary, assumption-free):**
+     $R_{95}^{\text{emp}} = \exp\!\big(q_{0.95}(|e_i - e_j|)\big)$, the 95th percentile of
+     pairwise residual differences (two concentrations must differ by at least this factor to
+     separate at two-sided $\alpha = 0.05$ without assuming Gaussian tails).
+   - **Total-error ratio (bias-inclusive):**
+     $R_{95}^{\text{tot}} = \exp(1.96\sqrt{2}\,\text{RMSE}_{\log}) = \exp(2.772\,\text{RMSE}_{\log})$,
+     reported alongside the **median bias factor** $\exp(\operatorname{median}(e))$ so a
+     systematic multiplicative drift bias cannot hide behind low variance.
+   This is the number the whole project turns on, because the H₂S diagnosis needs about **3×**.
+5. **Degradation with time (support-matched).** The same statistics trained on batch 1 and
    tested on batches 2–10 — **restricted to each test batch's measurements inside Batch 1's
    `[min, max]` concentration range** for that gas (reported alongside full-range figures).
    Without support matching, kNN and gradient boosting clip flat outside Batch 1's range and
    conflate concentration-range shift with sensor drift. On MIUN (7.5-day span), chronological
    hold-out is labelled **short-term repeatability/drift**, never equated to 36-month aging.
-6. **Humidity and temperature.** MIUN records both. How much of the apparent concentration error
-   they explain, since breath is saturated and warm while calibration is neither.
+6. **Humidity and temperature (MIUN).** Compare (a) `humidity + temperature` alone (environmental
+   floor), (b) sensors alone, and (c) sensors + `humidity + temperature` under leave-one-block-out
+   CV, plus correlation of sensor-only log-residuals with humidity and temperature.
 
 Every result reports the concentration range it was measured over, and rule 7 forbids
 restating it as a ppb figure.
@@ -156,15 +171,18 @@ does not make the ppb case.
   with time.
 - A results section appended to this file, written whether or not it is encouraging.
 
-## Open for review before this is committed
+## Review points (resolved 5 Dec 2026 before running)
 
-1. **The 3× target.** Taken from healthy 63 ppb against halitosis 188 ppb for H₂S. The
-   cutoff-based framing would be stricter — 8 ppb for dimethyl sulfide against a clinical
-   maximum of 679 ppb is a much wider dynamic range than a single ratio captures.
-2. **95% confidence for the resolvable ratio**, and computing it from within-gas prediction
-   spread rather than from a formal detection-limit definition such as 3σ over blank.
-3. **Whether UCI's six gases are informative at all**, since none is a sulfur compound. The
-   transfer argument is that resolution is a property of the array and the signal-to-noise, not
-   of the analyte — which is an assumption, and should perhaps be a measurement instead.
-4. **Whether MIUN's 132 exposures are enough** to estimate a ratio at 95% confidence once held
-   out by time.
+1. **The 3× target:** kept as the primary decision threshold (healthy 63 ppb vs halitosis
+   188 ppb for H₂S), while reporting exact achieved ratios $R_{95}^{\text{emp}}$ and
+   $R_{95}^{\text{tot}}$ per gas and model so any stricter cutoff is directly readable.
+2. **95% confidence definition:** fixed to the exact two-sample separation factor — primary
+   assumption-free empirical $R_{95}^{\text{emp}} = \exp(q_{0.95}(|e_i - e_j|))$ alongside
+   bias-inclusive $R_{95}^{\text{tot}} = \exp(1.96\sqrt{2}\,\text{RMSE}_{\log})$ and median
+   bias factor.
+3. **UCI vs MIUN scope:** reported completely separately; UCI tests 36-month drift on 6
+   non-sulfur gases, MIUN tests actual H₂S and CH₃SH (2–25 ppm) over 7.5 days with humidity
+   and temperature. Neither is extrapolated across analytes or down to ppb (Rule 7).
+4. **MIUN sample size (132 exposures):** evaluated via leave-one-block-out CV (6 blocks per
+   gas, zero within-block leakage) plus chronological forward split, with exact exposure counts
+   and clean-air negative control printed beside every figure.
