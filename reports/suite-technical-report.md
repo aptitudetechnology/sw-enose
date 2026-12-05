@@ -33,7 +33,7 @@ Each project tests a separate scientific claim in its own isolated package so th
 | **sw-enose** | air → mucus → receptor → neural stages; raw MOX arrays | Biomimetic processing stages earn their place over generic baselines; receptor responses can be modelled | Generic stages tie biomimetic ones; **receptor prediction closed** (6 routes failed) |
 | **sw-ppb** | MOX sensor arrays → gas concentration ($\log c$) | Sensor arrays can resolve a `3×` clinical breath concentration ratio across drift | M1–M2 done: MIUN sulfur class **closed** (Rule 7); restoring `3×` across 36m MOX drift takes `k=5` × 3 reps fresh recalibration (`21/25`); sub-ppm data absent |
 | **sw-qsor** | molecular structure → `138` population odour descriptors | Structure maps directly to percept beyond neighbour similarity; label noise can be lifted by PU loss | GNN clears lookup (`+0.081` far out); incompleteness dominates (`0.823`); **PU-EM ranking closed** |
-| **sw-odor-judge** | molecular structure → one person's pleasantness / detection | The individual, not the population average, is the predictable unit of smell | **STOP on pleasantness** (`+0.022` headroom, `0.169` stability); detection branch remains open |
+| **sw-odor-judge** | molecular structure → one person's pleasantness / detection | The individual, not the population average, is the predictable unit of smell | **M1–M2 STOP** (both pleasantness and detection closed on Keller 2016) |
 
 ### The Eight Rules (forged from caught mistakes)
 
@@ -124,7 +124,7 @@ Evaluating `k ∈ {1, 2, 3, 5}` distinct calibration concentrations per batch ac
 
 ## 5. `sw-odor-judge`: Individual Taste Ceiling & the Attenuation Trap
 
-*Primary sources:* [`sw-odor-judge/plan.md`](https://github.com/aptitudetechnology/sw-odor-judge/blob/main/plan.md), [`sw-odor-judge/reports/01_subject_survey.csv`](https://github.com/aptitudetechnology/sw-odor-judge/blob/main/reports/01_subject_survey.csv).
+*Primary sources:* [`sw-odor-judge/plan.md`](https://github.com/aptitudetechnology/sw-odor-judge/blob/main/plan.md), [`plan-milestone-2.md`](https://github.com/aptitudetechnology/sw-odor-judge/blob/main/plan-milestone-2.md), [`01_subject_survey.csv`](https://github.com/aptitudetechnology/sw-odor-judge/blob/main/reports/01_subject_survey.csv), and [`02_detection_survey.csv`](https://github.com/aptitudetechnology/sw-odor-judge/blob/main/reports/02_detection_survey.csv).
 
 Using Keller & Vosshall 2016 (`pyrfume-data/keller_2016`, pinned commit `8054ea9`: `1,430,000` rows → `55` subjects × `1,000` presentations across `480` CIDs / `474` unique connectivity keys in `385` rule-3 groups, including `40` identical repeated stimuli per subject):
 
@@ -133,7 +133,9 @@ Using Keller & Vosshall 2016 (`pyrfume-data/keller_2016`, pinned commit `8054ea9
 - **Scale-slope confound & stability:** per-subject regression slopes $b_s$ against the population consensus span **`0.01` to `1.69`**. Cross-dilution deviation stability (4b) has median $r = \mathbf{0.169}$ (`95%` group CI `[0.149, 0.210]`), dropping to **`0.153`** (max outlier `0.679 → 0.338`) after removing linear scale slope—well below the pre-registered `0.30` bar.
 - **Real, weak taste exists, but trial noise swamps it:** between-subject deviation similarity transfers across disjoint rule-3 molecule halves (Mantel $r = 0.523$ raw, **`0.316`** affine-adjusted, $p = 0.0005$), proving individual taste is not zero, merely too small relative to single-trial noise ($\sigma \approx 16.5$) to support a single-trial pleasantness predictor.
 - **Concentration drives detection, not valence:** high vs. low dilution shifts detection rate from **`62.5%` to `87.8%`** while explaining only **`0.58%`** ($R^2 = 0.0058$) of within-subject pleasantness variance.
-- **Verdict & ethical boundary:** **STOP** on pleasantness at Milestone 1 (`36/55` pass ceiling, but stability `0.169 < 0.30` and headroom `+0.022 < +0.05` both fail). By founding exclusion, `sw-odor-judge` is never used to score, rank, or evaluate people, and demographic columns are excluded as model inputs.
+- **Verdict & ethical boundary (M1 pleasantness):** **STOP** on pleasantness at Milestone 1 (`36/55` pass ceiling, but stability `0.169 < 0.30` and headroom `+0.022 < +0.05` both fail).
+- **Milestone 2 (individual detection & specific anosmia) — STOP at Phase 1:** Despite wide raw detection rates (`39.4%–100%`), a 1-parameter personal sensitivity offset added to LOSO stimulus detectability (`Floor c`, Rasch additive-logit, out-of-fold under rule-3 splits) achieves **median ROC AUC `0.862`** across all `956` valid stimuli (`Brier 0.117`, `BSS 0.312`). On the `40` matched repeats, Floor (c) Brier (**`0.116`**) sits directly at the exact distribution-free Bayes trial-noise floor ($\frac{1}{2}P(Y_1 \ne Y_2) = \mathbf{0.113}$; median headroom **`−0.0015`**, BSS headroom `−0.013`). Cross-dilution Floor-c residual stability is indistinguishable from zero (**`r = 0.012 [−0.005, +0.032]`**, affine `0.015 [−0.006, +0.032]`), repeat-pair residual reliability is `0.050`, and high-consensus (`≥ 80%`) double-miss rates show zero excess over independent trials (`0.000` vs `0.009` / `0.003`), though faint shared structure exists (`affine Mantel r = 0.163`, $p = 0.0005$). All three Phase 1 gates fail; Phase 2 models do not run.
+- **Founding ethical exclusion:** `sw-odor-judge` is never used to score, rank, or evaluate people, and demographic columns are excluded as model inputs.
 
 ---
 
@@ -156,6 +158,6 @@ Across all four repositories, six methodological traps recurred that are easy to
 |---|---|---|
 | Receptor prediction from public data (`sw-enose` + `sw-qsor` M5) | **Closed** | Wet-lab deorphanisation covering the `719` unliganded human ORs (especially breath VSC EC50s) |
 | Missing-label ranking losses on GS+LF (`sw-qsor` M7) | **Closed** | Richer independent perceptual panels, or shifting focus from ranking to **calibration** / **odour mixtures** / **small-molecule architectures** |
-| Single-trial pleasantness judge on Keller 2016 (`sw-odor-judge` M1) | **Closed** | Multi-trial repeated ratings per subject (to lift the `0.508` ceiling) — or switching to the open **detection / specific anosmia** branch (`38.9%–100%` subject spread) |
+| Single-trial pleasantness & detection judge on Keller 2016 (`sw-odor-judge` M1–M2) | **Closed** (both pleasantness and detection stopped at Phase 1 gates) | Multi-trial repeated ratings / 3-AFC forced-choice threshold datasets per subject to lift the single-trial noise floor (`0.508` pleasantness ceiling; `0.113` Bayes Brier detection floor) |
 | Breath sulfur quantification from public MOX data (`sw-ppb` M1–M2) | **Closed** for MIUN class; **unmeasured** below `1 ppm`; `k=5 × 3` fresh recalibration burden quantified at ppm | A dedicated **sub-ppm hardware rig** (`10–500 ppb` H₂S/CH₃SH/DMS, `80–95%` RH, randomised exposure order with verified zero-air purge, plus periodic `≥ 5`-point fresh recalibration) |
 | Minor `sw-enose` backlog | Open, low priority | Muezzinoglu antennal-lobe test on `temporal.py`; wind-tunnel cross-condition Q2; `k=1,2` drift recalibration |

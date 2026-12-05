@@ -12,7 +12,7 @@ the way animal noses process smell. **Everything here is modelled in software on
 | **sw-enose** (this repo) | air → mucus → receptor → neural stages; MOX arrays | Biomimetic stages earn their place over generic baselines; receptors can be modelled | Biomimetic stages tie generic controls; **receptor prediction closed** (6 routes failed) |
 | [sw-ppb](sw-ppb/plan.md) (sub-project here) | MOX sensor arrays → gas concentration | Sensor arrays can resolve a 3× clinical breath ratio across drift | **M1–M2 done**: MIUN sulfur class closed (Rule 7); uncalibrated 16-MOX fails 3×; restoring 3× across 36m takes `k=5` × 3 reps fresh recalibration (`21/25`) |
 | [sw-qsor](https://github.com/aptitudetechnology/sw-qsor) | molecular structure → 138 population descriptors | Structure maps directly to percept | **M1–M7 done**: OpenPOM beats lookup (`+0.081` far out); incompleteness dominates (`0.823`); PU-EM ranking closed |
-| [sw-odor-judge](https://github.com/aptitudetechnology/sw-odor-judge) | molecular structure → one person's response | The individual, not the average, is the predictable unit | **M1 STOP on pleasantness** (`+0.022` headroom, `0.169` stability); detection branch open |
+| [sw-odor-judge](https://github.com/aptitudetechnology/sw-odor-judge) | molecular structure → one person's response | The individual, not the average, is the predictable unit | **M1–M2 STOP**: both pleasantness (`+0.022` headroom) and detection (1-param Rasch hits Bayes floor `0.116` vs `0.113`, 4b `0.012`) closed on Keller 2016 |
 
 - **Unified technical report:** [`reports/suite-technical-report.md`](reports/suite-technical-report.md)
 - **Narrated 14-chapter visual explainer:** [`video/index.html`](video/index.html)
