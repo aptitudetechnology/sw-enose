@@ -31,7 +31,7 @@ Each project tests a separate scientific claim in its own isolated package so th
 | Project | Input → Output | Core Claim Tested | Current Verdict |
 |---|---|---|---|
 | **sw-enose** | air → mucus → receptor → neural stages; raw MOX arrays | Biomimetic processing stages earn their place over generic baselines; receptor responses can be modelled | Generic stages tie biomimetic ones; **receptor prediction closed** (6 routes failed) |
-| **sw-ppb** | MOX sensor arrays → gas concentration ($\log c$) | Sensor arrays can resolve a `3×` clinical breath concentration ratio across drift | MIUN sulfur class **closed** (Rule 7); uncalibrated 16-MOX aging fails `3×`; sub-ppm data absent |
+| **sw-ppb** | MOX sensor arrays → gas concentration ($\log c$) | Sensor arrays can resolve a `3×` clinical breath concentration ratio across drift | M1–M2 done: MIUN sulfur class **closed** (Rule 7); restoring `3×` across 36m MOX drift takes `k=5` × 3 reps fresh recalibration (`21/25`); sub-ppm data absent |
 | **sw-qsor** | molecular structure → `138` population odour descriptors | Structure maps directly to percept beyond neighbour similarity; label noise can be lifted by PU loss | GNN clears lookup (`+0.081` far out); incompleteness dominates (`0.823`); **PU-EM ranking closed** |
 | **sw-odor-judge** | molecular structure → one person's pleasantness / detection | The individual, not the population average, is the predictable unit of smell | **STOP on pleasantness** (`+0.022` headroom, `0.169` stability); detection branch remains open |
 
@@ -94,9 +94,15 @@ Clinical breath halitosis benchmarks (`data/breath_vsc/thresholds_ppb.csv`) put 
   - **Clean-air negative control catch (`pre_air_ctrl`):** pre-exposure clean air alone achieves **`3.29×` emp / `3.68×` tot** on H₂S and **`3.63×` emp / `3.99×` tot** on CH₃SH—virtually indistinguishable from peak gas responses—exposing sequential exposure carryover in the baseline.
   - **Humidity & temperature:** `env_only` sits at the floor (`7.1×–11.0×`), yet sensor residuals still correlate with RH on CH₃SH ($r = -0.26$ to $-0.31$) and temperature on H₂S ($r = +0.33$ to $+0.34$) even within MIUN's mild `15–51%` lab RH range.
 
-### 3.2 Verdict under Rule 7
+### 3.2 Milestone 2: recalibration burden across 36-month drift ([`sw-ppb/plan-milestone-2.md`](../sw-ppb/plan-milestone-2.md))
+Evaluating `k ∈ {1, 2, 3, 5}` distinct calibration concentrations per batch across the `25` common support-matched slices (`n >= 15`, `n_conc >= 6`, strict unseen-concentration hold-out, `10` draws):
+- **Single-shot zero/span recalibration fails over 36 months:** no setting reaches the pre-registered `RESTORED` bar (`≥ 20/25` slices `≤ 3.0×` and median `≤ 2.5×`) with 1 measurement per bottle (`span`), even at `k = 5` (best `PARTIAL`: `18/25` for `knn augment` `2.16×` and `knn output_cal` `2.40×`; `ridge output_cal` stays at `4–6/25`, `0/4` on Batch 10). `knn output_cal` works on early drift (`B2–3`: `9/9`, `1.63×`) but breaks down on late drift (`B6–7`: `7/12`, `B10`: `2/4`).
+- **Full periodic recalibration from scratch restores `≤ 3.0×`:** with `k = 5` bracketed concentrations × `3` replicates (`15` fresh measurements/gas, `span_rep3`), **`fresh_only knn` hits `21/25` (`2.04×`, `MdARE 14.8%`, `4/4` on Batch 10)**, beating both `augment knn` (`20/25`, `2.10×`) and frozen `output_cal knn` (`19/25`, `2.41×`). Unbracketed `random` calibration degrades performance (`15/25` at `k = 5`; `k = 2` worse than `k = 1` due to extrapolation).
+- **Gain-control nuance (`log_l2` vs `raw`):** `log_l2` destroys frozen Batch-1 `knn` (`10/25 → 0/25` at `k = 0`, `18/25 → 10/25` at `output_cal k = 5`), yet unexpectedly lifts 1-shot `fresh_only ridge` from `11/25 (3.39×)` to **`18/25 (2.18×)` (`4/4` on Batch 10)** via log-linearising heterogeneous sensor saturation in bounded unit-norm space.
+
+### 3.3 Verdict under Rule 7
 - The 4-sensor MIUN class is **closed** for breath sulfur quantification (failure at `2–25 ppm` transfers downward to `8–112 ppb`).
-- Uncalibrated 16-sensor MOX regression collapses rapidly under drift; confirming sub-ppm feasibility requires dedicated sub-ppm sulfur hardware measurements plus active drift recalibration.
+- Uncalibrated 16-sensor MOX regression collapses rapidly under drift, and cheap 1- or 2-point zero/span checks do not rescue multi-year aging; holding `≤ 3×` across 36 months requires full multi-point fresh recalibration (~`5` bracketed concentrations × `3` replicates per gas). Confirming `8–112 ppb` breath-sulfur feasibility still requires dedicated sub-ppm hardware measurements.
 
 ---
 
@@ -151,5 +157,5 @@ Across all four repositories, six methodological traps recurred that are easy to
 | Receptor prediction from public data (`sw-enose` + `sw-qsor` M5) | **Closed** | Wet-lab deorphanisation covering the `719` unliganded human ORs (especially breath VSC EC50s) |
 | Missing-label ranking losses on GS+LF (`sw-qsor` M7) | **Closed** | Richer independent perceptual panels, or shifting focus from ranking to **calibration** / **odour mixtures** / **small-molecule architectures** |
 | Single-trial pleasantness judge on Keller 2016 (`sw-odor-judge` M1) | **Closed** | Multi-trial repeated ratings per subject (to lift the `0.508` ceiling) — or switching to the open **detection / specific anosmia** branch (`38.9%–100%` subject spread) |
-| Breath sulfur quantification from public MOX data (`sw-ppb` M1) | **Closed** for MIUN class; **unmeasured** below `1 ppm` | Two next steps: (1) software-only **regression recalibration** (`k = 1..5` reference points/batch on UCI Drift to quantify recalibration cadence), and (2) a dedicated **sub-ppm hardware rig** (`10–500 ppb` H₂S/CH₃SH/DMS, `80–95%` RH, randomised exposure order with verified zero-air purge) |
+| Breath sulfur quantification from public MOX data (`sw-ppb` M1–M2) | **Closed** for MIUN class; **unmeasured** below `1 ppm`; `k=5 × 3` fresh recalibration burden quantified at ppm | A dedicated **sub-ppm hardware rig** (`10–500 ppb` H₂S/CH₃SH/DMS, `80–95%` RH, randomised exposure order with verified zero-air purge, plus periodic `≥ 5`-point fresh recalibration) |
 | Minor `sw-enose` backlog | Open, low priority | Muezzinoglu antennal-lobe test on `temporal.py`; wind-tunnel cross-condition Q2; `k=1,2` drift recalibration |

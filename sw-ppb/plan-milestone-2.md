@@ -169,3 +169,101 @@ median `MdARE`, and median `bias_factor`.
 - `demo_ppb_calibration.py`: runs the full pre-registered experiment once and writes
   `reports/02_ppb_calibration.csv`.
 - Results section appended to this file, regardless of outcome.
+
+---
+
+## Milestone 2 results (5 Dec 2026)
+
+Run once via `PYTHONPATH=sw-ppb .venv/bin/python sw-ppb/demo_ppb_calibration.py` against
+pre-registered commit `68285ac` (plan unmodified; full 4,175-row table in
+`sw-ppb/reports/02_ppb_calibration.csv`).
+
+### 1. Anchor check (`k = 0` vs Milestone 1)
+
+Exact bit-for-bit reproduction on all 38 M1 slices: `floor 2/38`, `ridge 0/38`, `knn 15/38`,
+`gbdt 4/38`. On the **25 primary common slices** (`n >= 15`, `n_conc >= 6`, support-matched to
+Batch 1), uncalibrated `k = 0` passes `≤ 3.0×` on:
+- `floor`: `0/25` (median `R95_tot = 9.59×`, `emp = 8.00×`, `MdARE = 0.54`)
+- `ridge`: `0/25` (median `R95_tot = 31.60×`, `emp = 5.82×`, `MdARE = 0.64`, `bias = 0.44`)
+- `knn`: `10/25` (median `R95_tot = 4.05×`, `emp = 2.66×`, `MdARE = 0.27`, `bias = 1.22`)
+- `gbdt`: `1/25` (median `R95_tot = 6.17×`, `emp = 4.64×`, `MdARE = 0.44`, `bias = 0.82`)
+
+### 2. Primary protocol (`span`: 1 measurement/bottle, strict unseen conc, `raw`, 10 draws)
+
+Cells show `slices ≤ 3.0× / 25` and median `R95_tot` across the 25 slices (`*` = RESTORED
+`≥ 20/25` & med `≤ 2.5×`; `~` = PARTIAL `13–19/25`).
+
+| Mechanism | Model | `k = 1` | `k = 2` | `k = 3` | `k = 5` |
+|---|---|---|---|---|---|
+| `uncalibrated` *(paired test set)* | `ridge` | 0/25 (`38.06×`) | 0/25 (`39.06×`) | 0/25 (`42.04×`) | 0/25 (`52.97×`) |
+| | `knn` | 10/25 (`3.88×`) | 12/25 (`3.16×`) | 13/25 (`2.75×`)~ | 14/25 (`2.75×`)~ |
+| | `gbdt` | 1/25 (`7.56×`) | 5/25 (`4.83×`) | 5/25 (`5.26×`) | 7/25 (`5.61×`) |
+| **`output_cal`** *(frozen B1 + zero/span)* | `ridge` | 6/25 (`10.28×`) | 6/25 (`13.71×`) | 4/25 (`9.66×`) | 6/25 (`7.67×`) |
+| | **`knn`** | 12/25 (`3.24×`) | 14/25 (`2.61×`)~ | 17/25 (`2.64×`)~ | **18/25 (`2.40×`)~** |
+| | `gbdt` | 4/25 (`6.46×`) | 4/25 (`7.22×`) | 6/25 (`5.72×`) | 7/25 (`4.93×`) |
+| **`augment`** *(B1 + k fresh)* | `ridge` | 8/25 (`6.36×`) | 8/25 (`7.25×`) | 9/25 (`6.44×`) | 9/25 (`4.76×`) |
+| | **`knn`** | 11/25 (`3.55×`) | 14/25 (`2.67×`)~ | 17/25 (`2.52×`)~ | **18/25 (`2.16×`)~** |
+| | `gbdt` | 1/25 (`6.08×`) | 3/25 (`4.50×`) | 12/25 (`3.12×`) | 13/25 (`2.96×`)~ |
+| **`fresh_only`** *(discard B1)* | `ridge` | 1/25 (`12.05×`) | 9/25 (`5.24×`) | 10/25 (`4.85×`) | 11/25 (`3.39×`) |
+| | `knn` *(note 1)* | 1/25 (`12.05×`) | 2/25 (`6.64×`) | 1/25 (`9.68×`) | 1/25 (`11.09×`) |
+| | `gbdt` *(note 1)* | 1/25 (`12.05×`) | 2/25 (`6.64×`) | 1/25 (`9.68×`) | 1/25 (`11.09×`) |
+
+*Note 1:* Under 1-measurement-per-bottle `fresh_only`, `n_train = k ≤ 5`, so `knn(k=min(5, n_train))`
+averages all training points (reducing to the geometric-mean floor) and `gbdt` (`min_samples_leaf=20`)
+also predicts a constant.
+
+**Primary verdict:** **NO setting reached `RESTORED` (`≥ 20/25` and median `≤ 2.5×`) under 1
+measurement per calibration bottle (`span`), even at `k = 5`.** Best single-shot performance is
+`PARTIAL` (`18/25`) for both `knn augment` (`2.16×`, `emp 1.80×`, `MdARE 0.190`) and
+`knn output_cal` (`2.40×`, `emp 1.69×`, `MdARE 0.209`).
+
+### 3. Time-horizon breakdown & sensitivity checks
+
+**Where scalar zero/span (`output_cal`) breaks down (`knn`, `span`, `raw`):**
+- **Early drift (Batches 2–3):** `k = 3` restores **`9/9`** (`2.05×`) and `k = 5` reaches **`9/9`** (`1.63×`).
+- **Mid/late drift (Batches 6–7 & Batch 10):** even `k = 5` drops to **`7/12`** (`2.68×`) on B6–7
+  and **`2/4`** (`2.90×`) on B10 (`15/20`, `2.43×` on the `≥ 2` unseen-concentration subset).
+- On `ridge`, `output_cal` fails at every `k` (`0/4` on Batch 10; `4–6/25` overall), and `gbdt`
+  triggers the non-positive slope fallback on `24–25%` of draws—proving multi-year MOX aging
+  distorts sensor-to-sensor direction, not just scalar offset and gain.
+
+**What DOES achieve `RESTORED`: `span_rep3` at `k = 5` (3 replicates/bottle = 15 fresh points):**
+
+| Protocol & Preprocess | Mechanism + Model (`k = 5`) | All 25 slices | `B2–3` (9) | `B6–7` (12) | `B10` (4) | `≥ 2` unseen conc (20) | Status |
+|---|---|---:|---:|---:|---:|---:|---|
+| `span_rep3` (`raw`) | **`fresh_only` `knn`** | **21/25 (`2.04×`)** | 9/9 (`1.68×`) | 8/12 (`2.46×`) | **4/4 (`1.85×`)** | 16/20 (`2.14×`) | **RESTORED** |
+| `span_rep3` (`raw`) | **`augment` `knn`** | **20/25 (`2.10×`)** | 9/9 (`1.79×`) | 7/12 (`2.58×`) | **4/4 (`2.04×`)** | 15/20 (`2.11×`) | **RESTORED** |
+| `span_rep3` (`raw`) | `augment` `gbdt` | 19/25 (`2.03×`) | — | — | — | — | PARTIAL |
+| `span_rep3` (`raw`) | `output_cal` `knn` | 19/25 (`2.41×`) | — | — | — | — | PARTIAL |
+| `span_rep3` (`raw`) | `fresh_only` `ridge` | 16/25 (`2.32×`) | — | — | — | — | PARTIAL |
+| `random` (`raw`, 1-shot) | `output_cal` `knn` | 15/25 (`2.50×`) | — | — | — | — | PARTIAL |
+| **`span` (`log_l2`, 1-shot)** | **`fresh_only` `ridge`** | **18/25 (`2.18×`)** | 7/9 (`2.18×`) | 7/12 (`2.30×`) | **4/4 (`2.26×`)** | 13/20 (`2.24×`) | **PARTIAL** |
+
+### 4. What this discovered (including where pre-registered expectations were wrong)
+
+1. **Cheap 1- or 2-point zero/span recalibration does NOT rescue 36-month MOX concentration
+   regression.** Even `k = 5` single-shot calibration bottles only achieves `PARTIAL` (`18/25`),
+   working cleanly on early drift (`B2–3`: `9/9`) but losing the `3×` bar on late batches (`B6–10`).
+2. **Full recalibration from scratch (`fresh_only`) wins again—once `n_cal` is large enough.**
+   Echoing `sw-enose/demo_drift_calibration.py` for classification, at `k = 5` × `3` replicates
+   (`15` fresh measurements per gas), discarding Batch 1 completely (`fresh_only knn`: `21/25`,
+   `2.04×`, `MdARE 14.8%`, `4/4` on Batch 10) **beats** both `augment` (`20/25`, `2.10×`) and
+   frozen `output_cal` (`19/25`, `2.41×`). That sets a concrete recalibration burden: **at least 5
+   bracketed calibration concentrations with multiple replicates (~15 exposures per gas per
+   recalibration cycle)** to maintain `≤ 3.0×` across multi-year MOX aging.
+3. **Bracketing (`span`) matters:** unbracketed `random` calibration drops `output_cal knn` from
+   `18/25` to `15/25` at `k = 5`, and makes `k = 2` *worse* than `k = 1` (`8/25, 4.05×` vs `12/25,
+   3.05×`) because fitting an affine slope to two nearby concentrations explodes on extrapolation.
+4. **Nuanced surprise on the `log_l2` gain-control check (Expectation #4 partially wrong):**
+   - For `knn` on frozen Batch 1 (`uncalibrated` / `output_cal`), `log_l2` **hurt sharply**, as
+     predicted (`10/25 → 0/25` at `k = 0`; `18/25 → 10/25` at `output_cal k = 5`), because drift
+     rotates sensor ratios across batches.
+   - **Unexpectedly, for `fresh_only ridge` under 1-shot `span`, `log_l2` jumped from `11/25
+     (3.39×)` to `18/25 (2.18×)` (`4/4` on Batch 10)**—matching the best Batch-1 model with zero
+     Batch-1 history and only `5` single-shot exposures! Even after row-wise L2 normalisation removes
+     overall vector magnitude, heterogeneous saturation across the 16 MOX sensors + 8 EMA dynamics
+     encodes concentration in the *relative log-compressed pattern*, while bounded unit-norm scaling
+     stabilizes `Ridge` at $n = 5 \ll p = 256$.
+5. **Rule 7 reminder:** Every figure above is measured at `10–1,000 ppm` on non-sulfur gases. It
+   quantifies the minimum recalibration cadence for MOX regression across drift and says **nothing**
+   about `8–112 ppb` breath sulfur feasibility.

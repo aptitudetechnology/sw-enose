@@ -10,7 +10,7 @@ the way animal noses process smell. **Everything here is modelled in software on
 | Project | Input → Output | Claim | Status |
 |---|---|---|---|
 | **sw-enose** (this repo) | air → mucus → receptor → neural stages; MOX arrays | Biomimetic stages earn their place over generic baselines; receptors can be modelled | Biomimetic stages tie generic controls; **receptor prediction closed** (6 routes failed) |
-| [sw-ppb](sw-ppb/plan.md) (sub-project here) | MOX sensor arrays → gas concentration | Sensor arrays can resolve a 3× clinical breath ratio across drift | **M1 done**: MIUN sulfur class closed (Rule 7); uncalibrated 16-MOX drift fails 3× |
+| [sw-ppb](sw-ppb/plan.md) (sub-project here) | MOX sensor arrays → gas concentration | Sensor arrays can resolve a 3× clinical breath ratio across drift | **M1–M2 done**: MIUN sulfur class closed (Rule 7); uncalibrated 16-MOX fails 3×; restoring 3× across 36m takes `k=5` × 3 reps fresh recalibration (`21/25`) |
 | [sw-qsor](https://github.com/aptitudetechnology/sw-qsor) | molecular structure → 138 population descriptors | Structure maps directly to percept | **M1–M7 done**: OpenPOM beats lookup (`+0.081` far out); incompleteness dominates (`0.823`); PU-EM ranking closed |
 | [sw-odor-judge](https://github.com/aptitudetechnology/sw-odor-judge) | molecular structure → one person's response | The individual, not the average, is the predictable unit | **M1 STOP on pleasantness** (`+0.022` headroom, `0.169` stability); detection branch open |
 
@@ -633,15 +633,21 @@ molecule does.** The binding data is the ceiling, and the way past it is measure
   (`sw-qsor/plan-milestone-5.md`). Six independent routes to receptor prediction have now failed;
   the constraint is missing deorphanisation measurements (`719 / 1,020` receptors have zero known
   agonists), not features.
-- **Breath concentration limits (`sw-ppb` Milestone 1, [`sw-ppb/plan.md`](sw-ppb/plan.md)):**
+- **Breath concentration limits & recalibration burden (`sw-ppb` M1–M2, [`sw-ppb/plan.md`](sw-ppb/plan.md), [`sw-ppb/plan-milestone-2.md`](sw-ppb/plan-milestone-2.md)):**
   testing whether public MOX arrays can resolve a `3×` breath concentration ratio (healthy `63 ppb`
   vs halitosis `188 ppb` H₂S; cutoffs `8–112 ppb`). On UCI's 16 non-sulfur MOX sensors (`10–1,000
   ppm`), freshly calibrated within-batch regression reaches `1.29×–1.52×`, but uncalibrated
-  36-month aging destroys the `3×` bar (`0/38` slices for ridge, `4/38` GBDT, `15/38` kNN). On
-  MIUN's 4 sensors for actual H₂S and CH₃SH (`2–25 ppm`), no model clears `3×` under block
-  hold-out (`3.27×` / `3.06×` best), and clean air measured *before* gas release scores nearly the
-  same (`3.29×` / `3.63×`), exposing baseline carryover. By Rule 7, a failure at ppm transfers
-  downward to ppb, closing this sensor class; zero public sulfur data exists below `2 ppm`.
+  36-month aging destroys the `3×` bar (`0/38` slices for ridge, `4/38` GBDT, `15/38` kNN).
+  Milestone 2 showed that cheap 1- or 2-point zero/span recalibration does **not** restore `3×`
+  across 36 months (no 1-shot protocol hits the `≥ 20/25` bar even at `k = 5`; best `18/25`),
+  working on early drift (`B2–3`: `9/9`) but failing on late drift (`B6–10`). Restoring `≤ 3×`
+  (`21/25`, median `2.04×`, `4/4` on Batch 10) required **5 bracketed calibration concentrations
+  × 3 replicates (15 fresh runs/gas)**, where discarding Batch 1 (`fresh_only knn`) again beat
+  retaining stale Batch 1 data. On MIUN's 4 sensors for actual H₂S and CH₃SH (`2–25 ppm`), no
+  model clears `3×` under block hold-out (`3.27×` / `3.06×` best), and clean air measured *before*
+  gas release scores nearly the same (`3.29×` / `3.63×`), exposing baseline carryover. By Rule 7,
+  a failure at ppm transfers downward to ppb, closing this sensor class; zero public sulfur data
+  exists below `2 ppm`.
 - **Unified synthesis & explainer:** [`reports/suite-technical-report.md`](reports/suite-technical-report.md)
   synthesizes all four suite projects; [`video/index.html`](video/index.html) presents the full
   14-chapter narrated visual walkthrough (with recorded Heart voice narration).
