@@ -1,0 +1,14 @@
+@CARD:Part I|How an electronic nose works
+sniff
+learn
+breath
+chroma
+gut
+ring
+trouble
+baseline
+@CARD:Part II|What we found testing in software
+plain_sensors
+plain_smell
+@CARD:Finale|What would convince us
+proof

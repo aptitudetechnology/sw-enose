@@ -1,0 +1,20 @@
+@CARD:Part I|The electronic nose and today's evidence
+sniff
+learn
+breath
+chroma
+gut
+ring
+trouble
+baseline
+@CARD:Part II|The software-defined e-nose suite
+suite
+biomimetic
+ppb
+ppb_recal
+qsor
+qsor_ceiling
+judge
+judge_detect
+@CARD:Part III|What would convince us
+proof

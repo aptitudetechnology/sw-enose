@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Electronic Nose</title>
-<meta name="description" content="Fourteen small animations on what an electronic nose could one day do for personal health, what it can't do yet, and what our open software-defined e-nose suite actually found.">
+<meta name="description" content="Animated scenes on what an electronic nose could one day do for personal health, what it can't do yet, and what our open software-defined e-nose suite actually found.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Pixelify+Sans:wght@400;600&display=swap">
@@ -74,7 +74,7 @@ footer{ padding-block:2rem 3rem; color:var(--mute); font-size:.9rem }
 </div>
 
 <header class="wrap hero">
-  <div class="eyebrow">A companion to <a href="../fridge-water.html">The Hygiene Trap</a> · fourteen short scenes</div>
+  <div class="eyebrow">A companion to <a href="../fridge-water.html">The Hygiene Trap</a> · general overview &amp; technical deep dive</div>
   <h1>The Electronic Nose</h1>
   <p class="dek">Your nose adapts to your own smell until you stop noticing it, and the people around you may be too polite to say. A machine that reads chemistry doesn't get used to a smell, and it doesn't blush. <strong>Could it one day help with personal health?</strong> Here is what it could do, what it can't do yet, and what our open software-defined e-nose suite found when we tested the claims on public data.</p>
   <ol class="toc">
@@ -86,12 +86,17 @@ footer{ padding-block:2rem 3rem; color:var(--mute); font-size:.9rem }
     <li><a href="#s6"><b>6</b> A ring on the finger</a></li>
     <li><a href="#s7"><b>7</b> Why not yet</a></li>
     <li><a href="#s8"><b>8</b> Your own baseline</a></li>
-    <li><a href="#s9"><b>9</b> What would convince us</a></li>
-    <li><a href="#s10"><b>10</b> Testing in software</a></li>
-    <li><a href="#s11"><b>11</b> The biomimetic nose</a></li>
-    <li><a href="#s12"><b>12</b> Breath concentrations</a></li>
-    <li><a href="#s13"><b>13</b> Structure to smell</a></li>
-    <li><a href="#s14"><b>14</b> One nose at a time</a></li>
+    <li><a href="#s9a"><b>9</b> Tested: gas sensors</a></li>
+    <li><a href="#s9b"><b>10</b> Tested: human smell</a></li>
+    <li><a href="#s10"><b>11</b> Suite overview</a></li>
+    <li><a href="#s11"><b>12</b> Biomimetic nose</a></li>
+    <li><a href="#s12"><b>13</b> Breath concentrations</a></li>
+    <li><a href="#s12b"><b>14</b> 36-month recalibration</a></li>
+    <li><a href="#s13"><b>15</b> Structure to smell</a></li>
+    <li><a href="#s13b"><b>16</b> Label ceiling &amp; PU-EM</a></li>
+    <li><a href="#s14"><b>17</b> One nose: liking</a></li>
+    <li><a href="#s14b"><b>18</b> One nose: detection</a></li>
+    <li><a href="#s15"><b>19</b> What would convince us</a></li>
   </ol>
   <ul class="legend" aria-label="How to read the labels">
     <li class="t-est">ESTABLISHED</li><li class="t-pla">PLAUSIBLE</li><li class="dark t-unt">UNTESTED</li>
@@ -194,14 +199,25 @@ footer{ padding-block:2rem 3rem; color:var(--mute); font-size:.9rem }
   </figure>
 </section>
 
-<section class="chapter" id="s9">
-  <h2>What would convince us</h2>
-  <div class="prose"><p>Five steps, each a test that could say no. Even the most mature <em>hospital</em> breath e-noses (such as the Amsterdam UMC / Breathomix SpiroNose behind a spirometer, with ambient-reference subtraction and daily test gas) illustrate the pattern: early single-centre figures of 90 to 100% fell when tested prospectively across centres (for example, lung-cancer AUC dropping from 0.92 in COPD to 0.80 in a broader cohort, with site effects across hospitals). Until an electronic nose passes all five steps for a particular health question at home, it is a promising instrument, not a diagnosis. If someone sells you one, ask for the evidence.</p></div>
+<section class="chapter" id="s9a">
+  <h2>What we tested on gas sensors</h2>
+  <div class="prose"><p>Before buying hardware, we tested these claims ourselves on public laboratory data. Bad-breath tests need parts per billion, yet public sulfur sensor data stops a thousand times higher. Even at those high levels, clean air measured <em>before</em> the gas arrived fooled the sensors, and aging broke concentration accuracy unless the sensors were recalibrated from scratch with five gas bottles. Copying how an animal nose processes signals worked no better than simple standard math.</p></div>
   <figure class="fig">
-    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Five tests that could say no</span></div>
-      <canvas data-scene="proof" width="320" height="200" role="img" aria-label="A checklist of five steps appears one at a time: match a reference method, give the same answer on repeat, different devices agree, a blind test against real outcomes, and people do better with it. Each box holds a question mark. At the end the text says an electronic nose is a promising instrument, not a diagnosis."></canvas>
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Plain-English summary: gas sensors</span></div>
+      <canvas data-scene="plain_sensors" width="320" height="200" role="img" aria-label="A plain-English summary of our sensor tests: public sulfur data sits a thousand times above breath levels, clean air before gas fooled the sensors, aging required five fresh gas bottles to recalibrate from scratch, and animal-inspired signal processing tied simple standard math."></canvas>
     </div>
-    <figcaption>None of the five has been shown, as far as we found, for personal health at home.</figcaption>
+    <figcaption>Plain-English summary of <code>sw-enose</code> and <code>sw-ppb</code> (included in the short general-audience video cut).</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s9b">
+  <h2>What we tested on human smell</h2>
+  <div class="prose"><p>What about predicting smells straight from a molecule's shape? Nearly three-quarters of human smell receptors have zero published laboratory data. Skipping receptors, a modern graph network did learn real odour patterns on unfamiliar molecules—yet called rotten-egg gas odourless because it has no chemical bonds to trace. And when we tested whether you can predict one person's own smell ratings, both liking and detection hit the noise floor: the average of fifty-four strangers already matched how well a person agreed with themselves.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Plain-English summary: human smell</span></div>
+      <canvas data-scene="plain_smell" width="320" height="200" role="img" aria-label="A plain-English summary of our human-smell tests: nearly three quarters of human smell receptors lack lab data, a graph model calls rotten-egg gas odourless, and both liking and detection hit the repeat-noise floor where 54 strangers match one person's own repeats."></canvas>
+    </div>
+    <figcaption>Plain-English summary of <code>sw-qsor</code> and <code>sw-odor-judge</code> (included in the short general-audience video cut).</figcaption>
   </figure>
 </section>
 
@@ -238,25 +254,69 @@ footer{ padding-block:2rem 3rem; color:var(--mute); font-size:.9rem }
   </figure>
 </section>
 
+<section class="chapter" id="s12b">
+  <h2>Recalibrating across 36 months (sw-ppb M2)</h2>
+  <div class="prose"><p>Milestone 2 quantified the recalibration burden across 36 months of aging on UCI Drift (25 support-matched slices, strictly holding out unseen concentrations). Cheap 1- or 2-point zero-and-span checks failed on late drift, and no single-shot protocol cleared the pre-registered 80% restoration bar even at 5 bottles (best 18/25). Restoring 3× resolution across 36 months required <strong>5 bracketed concentrations × 3 replicates (15 fresh runs per gas)</strong>—where discarding stale Batch 1 data completely (<code>fresh_only knn</code>: 21/25, median 2.04×, 4/4 on Batch 10) beat keeping it (20/25).</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">How many calibration bottles restore 3× across 3 years?</span></div>
+      <canvas data-scene="ppb_recal" width="320" height="200" role="img" aria-label="Across 36 months of sensor drift, 1 to 2 point zero and span checks fail on late batches and 5 single-shot bottles stop at 18 of 25 slices. Five bracketed concentrations times three replicates restores 3x resolution on 21 of 25 slices when discarding old training data."></canvas>
+    </div>
+    <figcaption>Established on UCI Drift Milestone 2 (10–1,000 ppm non-sulfur). By Rule 7, this sets the recalibration cadence at ppm and says nothing about ppb feasibility.</figcaption>
+  </figure>
+</section>
+
 <section class="chapter" id="s13">
   <h2>Structure straight to smell (sw-qsor)</h2>
-  <div class="prose"><p>Skipping receptors altogether, <code>sw-qsor</code> maps molecular structure directly to 138 odour descriptors across 4,981 molecules from GoodScents and Leffingwell, holding out whole families of chemical analogues so models cannot win by recognising close cousins. A fingerprint forest beat molecular weight (0.664 AUC) broadly, but on unfamiliar molecules below 0.5 similarity it did no better than neighbour lookup. Reimplementing OpenPOM's graph network kept <strong>0.881 AUC</strong> and beat weighted lookup by <strong>+0.08 AUC</strong> far from training — though its bond-based readout collapses single-atom hydrogen sulfide to &ldquo;odorless&rdquo; at 92%. Measuring the ceiling then revealed why the two databases share only 33% of positive cells: a model trained on one ranks the other's <em>unmentioned</em> positives at 0.823 AUC. The gap is incomplete annotation, not subjectivity, and positive-unlabelled EM training added at most +0.0055 AUC — closing the loss-function route on ranking.</p></div>
+  <div class="prose"><p>Skipping receptors altogether, <code>sw-qsor</code> maps molecular structure directly to 138 odour descriptors across 4,981 molecules from GoodScents and Leffingwell, holding out whole families of chemical analogues so models cannot win by recognising close cousins. A fingerprint forest beat molecular weight (0.664 AUC) broadly, but on unfamiliar molecules below 0.5 similarity it did no better than neighbour lookup. Reimplementing OpenPOM's graph network kept <strong>0.881 AUC</strong> and beat weighted lookup by <strong>+0.08 AUC</strong> far from training — though its bond-based readout collapses single-atom hydrogen sulfide to &ldquo;odorless&rdquo; at 92%.</p></div>
   <figure class="fig">
     <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">From molecular graph to odour words, honestly tested</span></div>
-      <canvas data-scene="qsor" width="320" height="200" role="img" aria-label="A molecular graph feeds a message-passing network predicting odour bars. Below 0.5 similarity, bar heights compare molecular weight floor 0.66, fingerprint forest 0.74, weighted lookup 0.78, and graph POM 0.85, alongside a callout noting bondless H2S is predicted odorless at 92 percent. Finally two overlapping circles for GoodScents and Leffingwell show 33 percent overlap yet 0.823 cross-source extra-positive AUC, proving incompleteness dominates."></canvas>
+      <canvas data-scene="qsor" width="320" height="200" role="img" aria-label="A molecular graph feeds a message-passing network predicting odour bars. Below 0.5 similarity, bar heights compare molecular weight floor 0.66, fingerprint forest 0.74, weighted lookup 0.78, and graph POM 0.85, alongside a callout noting bondless H2S is predicted odorless at 92 percent."></canvas>
     </div>
-    <figcaption>Established across Milestones 1 to 7 on GS+LF (4,981 molecules, 3,434 analogue groups). Plain BCE also cuts OpenPOM's calibration error by 27 to 40%.</figcaption>
+    <figcaption>Established across Milestones 1 to 4 on GS+LF (4,981 molecules, 3,434 analogue groups).</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s13b">
+  <h2>The label ceiling &amp; missing-label loss (sw-qsor M6–M7)</h2>
+  <div class="prose"><p>GoodScents and Leffingwell overlap on only <strong>33%</strong> of positive odour tags. Milestone 6 tested whether that reflects human subjectivity or incomplete annotation: a model trained on one database ranked the other's <em>unmentioned</em> positives at <strong>0.823 AUC</strong> (98.8% of its own positive reference), proving incomplete annotation dominates over subjectivity, with negligible membership inflation (+0.0075). Milestone 7 then tested propensity-aware PU-EM training under 48–60% single-source omission and stopped at Phase 1 (+0.0055 GS→LF, +0.0027 LF→GS vs +0.010 bar), closing the loss-function route on ranking—while plain cross-entropy cut OpenPOM's Brier calibration error by 27 to 40%.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Why databases disagree, and why PU-EM stopped</span></div>
+      <canvas data-scene="qsor_ceiling" width="320" height="200" role="img" aria-label="Two overlapping circles for GoodScents and Leffingwell show 33 percent shared positives yet 0.823 cross-source extra-positive AUC, proving incomplete annotation dominates. Milestone 7 PU-EM adds +0.0055 and +0.0027 against a +0.010 bar, closing the loss route on ranking while plain BCE cuts Brier error by 27 to 40 percent."></canvas>
+    </div>
+    <figcaption>Established in <code>sw-qsor</code> Milestones 6 and 7 across 120 shared descriptors.</figcaption>
   </figure>
 </section>
 
 <section class="chapter" id="s14">
-  <h2>One nose at a time (sw-odor-judge)</h2>
+  <h2>One nose at a time: pleasantness (sw-odor-judge M1)</h2>
   <div class="prose"><p>Smell receptor genes vary widely between people, so a population average could be a model of nobody. <code>sw-odor-judge</code> set out to test whether an individual person's pleasantness rating is predictable at all — with a strict founding exclusion against ever scoring or ranking people. Before building any model, Milestone 1 measured both ceiling and floor on Keller &amp; Vosshall's 55-person dataset (1.43 million rows). Each person's own repeat reliability had a median correlation of <strong>0.51</strong>, with single-trial noise of ±16.5 points on a 0–100 scale — while the <em>average of the other 54 people</em> on your personal rating scale already reached <strong>0.50</strong>, leaving median headroom of just <strong>+0.02</strong>. Real personal taste exists across unseen molecules (affine Mantel 0.32), but trial noise swamps it (cross-dilution stability 0.17 vs 0.30 bar). Concentration drives whether you detect a smell (88% vs 63%), not whether you like it (0.6% of variance). The pleasantness judge stopped cleanly at Milestone 1.</p></div>
   <figure class="fig">
     <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Individual ceiling vs population consensus</span></div>
       <canvas data-scene="judge" width="320" height="200" role="img" aria-label="Fifty-five subjects' repeat reliability ceiling at median 0.51 stands almost level with the 54-person consensus floor at 0.50, leaving a tiny +0.02 headroom sliver. Cross-dilution stability sits at 0.17 against a 0.30 bar, triggering a STOP verdict. A final split compares concentration's strong effect on detection (88 percent vs 63 percent) against its tiny effect on pleasantness (0.6 percent variance)."></canvas>
     </div>
     <figcaption>Established on Keller &amp; Vosshall 2016 (55 subjects, 474 unique structures, 385 analogue groups). Stopping before building a weak model is the point of measuring the ceiling first.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s14b">
+  <h2>One nose at a time: detection (sw-odor-judge M2)</h2>
+  <div class="prose"><p>Milestone 2 tested the one open branch: individual smell detection and specific anosmia, where per-subject detection rates span <strong>39% to 100%</strong>. Adding a single personal sensitivity scalar to the leave-one-subject-out stimulus detectability (1-parameter Rasch Floor c) immediately hit <strong>0.862 ROC AUC</strong> across 956 stimuli and <strong>0.116 Brier</strong> on the 40 repeats—sitting directly on the exact distribution-free Bayes trial-noise floor (<strong>0.113</strong>, median headroom −0.0015). Cross-dilution stability of molecule-specific misses was <strong>0.012</strong> (95% CI [−0.005, +0.032]), indistinguishable from zero. All three Phase 1 gates failed, closing detection too on single-trial yes/no data; studying specific anosmia requires multi-trial forced-choice threshold protocols.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Global sensitivity hits the exact detection noise floor</span></div>
+      <canvas data-scene="judge_detect" width="320" height="200" role="img" aria-label="Per-subject detection rates span 39 to 100 percent, yet adding one sensitivity number to the population rate hits 0.862 AUC and 0.116 Brier right on top of the exact 0.113 Bayes repeat floor, while cross-dilution molecule-specific stability is 0.012, closing detection at Phase 1."></canvas>
+    </div>
+    <figcaption>Established in <code>sw-odor-judge</code> Milestone 2 (Keller &amp; Vosshall 2016, 54 non-constant subjects). Both individual-response branches are now cleanly closed on this dataset.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="s15">
+  <h2>What would convince us</h2>
+  <div class="prose"><p>Five steps, each a test that could say no. Even the most mature <em>hospital</em> breath e-noses (such as the Amsterdam UMC / Breathomix SpiroNose behind a spirometer, with ambient-reference subtraction and daily test gas) illustrate the pattern: early single-centre figures of 90 to 100% fell when tested prospectively across centres (for example, lung-cancer AUC dropping from 0.92 in COPD to 0.80 in a broader cohort, with site effects across hospitals). Until an electronic nose passes all five steps for a particular health question at home, it is a promising instrument, not a diagnosis. If someone sells you one, ask for the evidence.</p></div>
+  <figure class="fig">
+    <div class="win"><div class="win-bar"><span class="close"></span><span class="win-title">Five tests that could say no</span></div>
+      <canvas data-scene="proof" width="320" height="200" role="img" aria-label="A checklist of five steps appears one at a time: match a reference method, give the same answer on repeat, different devices agree, a blind test against real outcomes, and people do better with it. Each box holds a question mark. At the end the text says an electronic nose is a promising instrument, not a diagnosis."></canvas>
+    </div>
+    <figcaption>None of the five has been shown, as far as we found, for personal health at home.</figcaption>
   </figure>
 </section>
 
@@ -269,10 +329,10 @@ footer{ padding-block:2rem 3rem; color:var(--mute); font-size:.9rem }
     <li>Sinjari B, Murmura G, Caputi S, Ricci L, Varvara G, Scarano A. <i>Use of Oral Chroma in the assessment of volatile sulfur compounds in patients with fixed prostheses.</i> Int J Immunopathol Pharmacol 26(3):691-7 (2013), PMID 24067465. A small, preliminary dental study (10 or 20 participants: the paper gives both) using OralChroma before and after professional cleaning. It is not a validation of the device. Source for the morning routine.</li>
     <li>OralChroma CHM-2 brochure and instruction manual, FIS Inc. (Japan). The maker's documents: source for what the device measures (three sulfur gases), the 4-minute measurement and the sampling steps. Specifications are the maker's claims, not independent evidence. No accuracy, repeatability or calibration figures are given in them.</li>
     <li>Tansel A, Levinthal DJ. <i>Understanding our tests: hydrogen-methane breath testing to diagnose small intestinal bacterial overgrowth.</i> Clin Transl Gastroenterol 14(4):e00567 (2023). Source for the existence and use of hydrogen and methane breath tests.</li>
-    <li>Aptitude Technology open software-defined e-nose suite: <a href="https://github.com/aptitudetechnology/sw-enose"><code>sw-enose</code></a> (including <code>sw-ppb</code>), <a href="https://github.com/aptitudetechnology/sw-qsor"><code>sw-qsor</code></a>, and <code>sw-odor-judge</code>. All pre-registered plans, group-held-out evaluation harnesses, and Milestone results cited in Chapters 10–14.</li>
-    <li>Vergara A et al. (2012), <i>UCI Gas Sensor Array Drift at Different Concentrations</i> (dataset 270, 13,910 measurements, 10 batches over 36 months); Hussain M (2023), <i>Multi-sensor dataset for normal air, Methyl Mercaptan and Hydrogen Sulfide</i> (Mid Sweden University, doi:10.5878/7zs8-5611, CC BY 4.0, 132 exposures at 2–25 ppm); and Zhao L et al. (2023), <i>UCI Gas Sensor Array Low-Concentration</i> (GSA-LC, IEEE TIM, 50–200 ppb, six non-sulfur solvents, 90 runs). Sources for <code>sw-enose</code> drift and <code>sw-ppb</code> Milestone 1.</li>
+    <li>Aptitude Technology open software-defined e-nose suite: <a href="https://github.com/aptitudetechnology/sw-enose"><code>sw-enose</code></a> (including <code>sw-ppb</code> Milestones 1–2 and <code>reports/suite-technical-report.md</code>), <a href="https://github.com/aptitudetechnology/sw-qsor"><code>sw-qsor</code></a> (Milestones 1–7), and <a href="https://github.com/aptitudetechnology/sw-odor-judge"><code>sw-odor-judge</code></a> (Milestones 1–2).</li>
+    <li>Vergara A et al. (2012), <i>UCI Gas Sensor Array Drift at Different Concentrations</i> (dataset 270, 13,910 measurements, 10 batches over 36 months); Hussain M (2023), <i>Multi-sensor dataset for normal air, Methyl Mercaptan and Hydrogen Sulfide</i> (Mid Sweden University, doi:10.5878/7zs8-5611, CC BY 4.0, 132 exposures at 2–25 ppm); and Zhao L et al. (2023), <i>UCI Gas Sensor Array Low-Concentration</i> (GSA-LC, IEEE TIM, 50–200 ppb, six non-sulfur solvents, 90 runs). Sources for <code>sw-enose</code> drift and <code>sw-ppb</code> Milestones 1–2.</li>
     <li>Lalis M et al. (2024), <i>M2OR: a database of olfactory receptor-odorant pairs</i>, Nucleic Acids Res 52(D1), PMID 37870437 (24,735 screened pairs across 180 distinct molecules); Lee BK et al. (2023), <i>A principal odor map unifies diverse tasks in olfactory perception</i>, Science / OpenPOM (4,981 merged GoodScents + Leffingwell molecules, 138 descriptors). Sources for <code>sw-enose</code> receptor audits and <code>sw-qsor</code> Milestones 1–7.</li>
-    <li>Keller A, Vosshall LB (2016), <i>Olfactory perception of chemically diverse molecules</i>, BMC Neuroscience 17:55 (via Pyrfume <code>keller_2016</code>: 55 subjects, 480 molecules at 2 dilutions, 1,430,000 rows). Source for <code>sw-odor-judge</code> Milestone 1.</li>
+    <li>Keller A, Vosshall LB (2016), <i>Olfactory perception of chemically diverse molecules</i>, BMC Neuroscience 17:55 (via Pyrfume <code>keller_2016</code>: 55 subjects, 480 molecules at 2 dilutions, 1,430,000 rows). Source for <code>sw-odor-judge</code> Milestones 1–2.</li>
     <li>Clinical breath-eNose and OralChroma methodological checks: Sterk/Breathomix SpiroNose validation record (de Vries R et al., J Breath Res 2015, PMID 26469298; Buma AIG et al., Ann Oncol 2025, PMID 40174676; Formsma BJ et al., AJRCCM 2026, PMID 41738130; summarised in <code>sw-enose/reports/Sterk group eNose breath research.md</code>); Szabó A et al. (2015), J Breath Res (OralChroma software peak-integration evaluation); and Atmo Biosciences ingestible gas capsule FDA 510(k) transit validation.</li>
   </ol>
   <p class="soundnote">Not used: a 2024 chip described in a university press release, because we have not read the paper. For OralChroma we read the maker's brochure and manual and one small dental study, and found no data on how reliable the readings are across days in one person. Sulfur-compound breath meters and alcohol breathalysers are in use, but that reliability question is still open.</p>
@@ -797,6 +857,126 @@ function proof(p, t) {
   tagBand(p, caps[0], caps[1]);
 }
 
+/* ---------- 9a. plain-English summary: gas sensors ---------- */
+function plain_sensors(p, t) {
+  const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("WHAT WE TESTED ON GAS SENSORS", 8, 5);
+  if (T < 6.5) {
+    // Public lab data -> software monitor
+    p.box(16, 26, 96, 98); ctext(p, "PUBLIC LAB", 64, 34); ctext(p, "DATA", 64, 44);
+    for (let i = 0; i < 4; i++) { p.fill(28, 60 + i * 14, 72, 6, P.g25); p.frame(28, 60 + i * 14, 72, 6); }
+    stream(p, 114, 74, 178, 74, T, 0, 12, e(0.6, 1.5), 4);
+    p.box(180, 26, 124, 98); p.fill(188, 34, 108, 66, p.paper); p.frame(188, 34, 108, 66);
+    ctext(p, "TEST IN CODE", 242, 48); ctext(p, "FIRST", 242, 62, 2);
+    ctext(p, "NO HARDWARE YET", 242, 106);
+    p.box(16, 134, 288, 22, p.ink); ctext(p, "BEFORE BUYING SENSORS, TEST PUBLIC DATA", 160, 142, 1, p.paper);
+  } else if (T < 14) {
+    // 1000x gap between breath ppb and public sulfur ppm
+    p.box(10, 20, 300, 138);
+    ctext(p, "CONCENTRATION GAP (LOG SCALE)", 160, 28);
+    p.fill(24, 96, 272, 2);
+    [["PPB", 46], ["10X", 104], ["100X", 162], ["1000X", 220], ["PPM", 274]].forEach(([l, x]) => { p.fill(x, 92, 1, 9); ctext(p, l, x, 106); });
+    const u = e(7.0, 2.0);
+    p.box(24, 62, 54 * u, 26, p.ink);
+    if (u > 0.9) { ctext(p, "BREATH", 51, 72, 1, p.paper); }
+    p.box(212, 62, 84 * u, 26, P.g25);
+    if (u > 0.9) { p.fill(222, 67, 64, 16, p.paper); ctext(p, "PUBLIC DATA", 254, 72); }
+    if (T >= 9.5) {
+      p.line(84, 75, 206, 75); p.dot(86, 73); p.dot(86, 77); p.dot(204, 73); p.dot(204, 77);
+      p.fill(114, 62, 64, 12, p.paper); ctext(p, "1,000X HIGHER", 146, 65);
+      ctext(p, "NO PUBLIC SULFUR DATA AT BREATH LEVELS", 160, 128);
+    }
+  } else if (T < 23) {
+    // Left: clean air fooled sensor. Right: 5 gas bottles to recalibrate from scratch
+    p.box(10, 18, 144, 142); ctext(p, "BASELINE TRAP", 82, 26);
+    wisp(p, 34, 54); wisp(p, 58, 50); wisp(p, 84, 54); wisp(p, 108, 50);
+    ctext(p, "CLEAN AIR ONLY", 82, 74);
+    ctext(p, "(BEFORE GAS)", 82, 84);
+    if (T >= 16.5) { p.box(20, 102, 124, 44, p.ink); ctext(p, "FOOLED THE", 82, 112, 1, p.paper); ctext(p, "SENSORS!", 82, 126, 1, p.paper); }
+    p.box(164, 18, 146, 142); ctext(p, "SENSOR AGING", 237, 26);
+    for (let i = 0; i < 5; i++) {
+      if (T < 17.5 + i * 0.7 && t !== null) break;
+      const bx = 176 + i * 25;
+      p.box(bx + 4, 48, 8, 6); p.box(bx, 54, 16, 42, i % 2 ? P.g25 : P.g50);
+    }
+    if (T >= 20) { ctext(p, "5 GAS BOTTLES", 237, 110); ctext(p, "TO RECALIBRATE", 237, 124); ctext(p, "FROM SCRATCH", 237, 138); }
+  } else {
+    // Animal nose model ties simple standard math
+    p.box(10, 18, 300, 142);
+    ctext(p, "DOES COPYING ANIMAL BIOLOGY BEAT SIMPLE MATH?", 160, 28);
+    const u = e(23.5, 2.0), baseY = 132, h = 68 * u;
+    p.fill(58, baseY - h, 64, h, P.g50); p.frame(58, baseY - h, 64, h);
+    p.fill(198, baseY - h, 64, h, P.g25); p.frame(198, baseY - h, 64, h);
+    ctext(p, "ANIMAL MODEL", 90, 140); ctext(p, "SIMPLE MATH", 230, 140);
+    if (T >= 25.5 || t === null) { ctext(p, "=", 160, 90, 3); ctext(p, "DEAD TIE ON REAL SENSOR DATA", 160, 48); }
+  }
+  const caps = T < 6.5 ? ["BEFORE BUYING HARDWARE, WE TESTED THE CLAIMS ON PUBLIC LAB DATA.", "ESTABLISHED: FOUR OPEN SOFTWARE PROJECTS."]
+    : T < 14 ? ["BREATH TESTS NEED PARTS PER BILLION. SULFUR DATA STOPS 1000X HIGHER.", "UNTESTED AT BREATH LEVELS IN PUBLIC DATA."]
+    : T < 23 ? ["CLEAN AIR FOOLED SENSORS. AGING NEEDED 5 BOTTLES FROM SCRATCH.", "ESTABLISHED ON PUBLISHED SENSOR BENCHMARKS."]
+    : ["ANIMAL-INSPIRED SIGNAL PROCESSING TIED SIMPLE STANDARD MATH.", "ESTABLISHED ACROSS THREE REAL SENSOR DATASETS."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 9b. plain-English summary: human smell ---------- */
+function plain_smell(p, t) {
+  const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("WHAT WE TESTED ON HUMAN SMELL", 8, 5);
+  if (T < 6) {
+    p.box(18, 28, 108, 120); ctext(p, "MOLECULE", 72, 36);
+    const pts = [[72, 60], [94, 72], [94, 96], [72, 108], [50, 96], [50, 72]];
+    for (let i = 0; i < 6; i++) { const a = pts[i], b = pts[(i + 1) % 6]; p.line(a[0], a[1], b[0], b[1]); p.disc(a[0], a[1], 2); }
+    p.line(94, 72, 110, 62); p.disc(110, 62, 2);
+    p.line(132, 88, 178, 88); p.dot(175, 86); p.dot(175, 90);
+    p.box(184, 28, 118, 120); ctext(p, "PREDICT SMELL?", 243, 36);
+    ["COFFEE", "ROSE", "MINT", "ROTTEN EGG"].forEach((w, i) => {
+      if (T < 1.2 + i * 1.0 && t !== null) return;
+      p.box(198, 54 + i * 22, 90, 16, i === 3 ? p.ink : p.paper);
+      ctext(p, w, 243, 59 + i * 22, 1, i === 3 ? p.paper : p.ink);
+    });
+  } else if (T < 15) {
+    // Left: nearly 3/4 of human smell receptors have zero lab data. Right: graph model calls H2S odourless
+    p.box(10, 18, 144, 142); ctext(p, "HUMAN RECEPTORS", 82, 26);
+    const u = e(6.5, 2.0);
+    p.box(22, 52, 120, 22, p.paper);
+    p.fill(23, 53, Math.round(118 * 0.71 * u), 20, P.g50);
+    ctext(p, "NEARLY 3/4 HAVE", 82, 88); ctext(p, "ZERO LAB DATA", 82, 102);
+    ctext(p, "(719 OF 1,020)", 82, 120);
+    p.box(164, 18, 146, 142); ctext(p, "GRAPH MODEL", 237, 26);
+    p.disc(237, 56, 6, p.ink); ctext(p, "ROTTEN-EGG GAS", 237, 72);
+    ctext(p, "(NO BONDS)", 237, 84);
+    if (T >= 10.5) { p.box(176, 102, 122, 42, p.ink); ctext(p, "PREDICTED:", 237, 112, 1, p.paper); ctext(p, "ODOURLESS!", 237, 126, 1, p.paper); }
+  } else if (T < 23) {
+    // Both liking and detection hit the noise floor
+    p.box(10, 18, 300, 142);
+    ctext(p, "CAN WE PREDICT ONE PERSON'S OWN SMELL?", 160, 28);
+    const u = e(15.5, 2.0);
+    p.box(22, 52, 128, 86); ctext(p, "LIKING", 86, 62);
+    p.fill(34, 88, Math.round(104 * u), 12, P.g50); p.frame(34, 88, 104, 12);
+    ctext(p, "HITS NOISE FLOOR", 86, 114);
+    p.box(170, 18 + 34, 128, 86); ctext(p, "DETECTION", 234, 62);
+    p.fill(182, 88, Math.round(104 * u), 12, P.g50); p.frame(182, 88, 104, 12);
+    ctext(p, "HITS NOISE FLOOR", 234, 114);
+  } else {
+    // 54 strangers match your own repeat score
+    p.box(10, 18, 300, 142);
+    ctext(p, "54 STRANGERS VS YOUR OWN REPEAT SCORE", 160, 26);
+    const u = e(23.5, 2.0), baseY = 136;
+    const h1 = Math.round(74 * u), h2 = Math.round(76 * u);
+    p.fill(56, baseY - h1, 56, h1, P.g25); p.frame(56, baseY - h1, 56, h1);
+    p.fill(208, baseY - h2, 56, h2, P.g50); p.frame(208, baseY - h2, 56, h2);
+    ctext(p, "54 STRANGERS", 84, 144); ctext(p, "YOUR REPEATS", 236, 144);
+    ctext(p, "0.50", 84, baseY - h1 - 10); ctext(p, "0.51", 236, baseY - h2 - 10);
+    ctext(p, "ALMOST IDENTICAL", 160, 44);
+  }
+  const caps = T < 6 ? ["CAN SOFTWARE PREDICT SMELLS STRAIGHT FROM A MOLECULE'S SHAPE?", "PLAUSIBLE IN PART. WITH SHARP LIMITS."]
+    : T < 15 ? ["3/4 OF RECEPTORS LACK DATA. GRAPH MODEL CALLS ROTTEN-EGG ODOURLESS.", "ESTABLISHED ON PUBLIC ODOUR DATABASES."]
+    : T < 23 ? ["PREDICTING ONE PERSON'S LIKING OR DETECTION HIT THE NOISE FLOOR.", "ESTABLISHED ON KELLER AND VOSSHALL'S 55-PERSON STUDY."]
+    : ["THE AVERAGE OF 54 STRANGERS MATCHED A PERSON'S OWN REPEAT SCORE.", "ESTABLISHED: SINGLE-TRIAL RATINGS ARE TOO NOISY."];
+  tagBand(p, caps[0], caps[1]);
+}
+
 /* ---------- 10. software-defined e-nose suite ---------- */
 function suite(p, t) {
   const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
@@ -988,15 +1168,78 @@ function ppb(p, t) {
   tagBand(p, caps[0], caps[1]);
 }
 
-/* ---------- 13. structure straight to smell (sw-qsor) ---------- */
+/* ---------- 12b. recalibrating across 36 months (sw-ppb M2) ---------- */
+function ppb_recal(p, t) {
+  const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("SW-PPB M2: 36-MONTH DRIFT RECALIBRATION", 8, 5);
+  if (T < 9) {
+    // Drifting curve over 36 months asking how many bottles restore 3x
+    p.box(10, 18, 300, 142);
+    ctext(p, "HOW MANY CALIBRATION BOTTLES RESTORE 3X?", 160, 26);
+    p.fill(24, 126, 272, 1);
+    for (let x = 24; x < 296; x += 4) p.dot(x, 96);
+    p.text("3X BAR", 28, 88);
+    const u = e(1.0, 3.0);
+    for (let x = 24; x <= 24 + 260 * u; x += 2) {
+      const f = (x - 24) / 260;
+      const y = 114 - 58 * f * f + 3 * Math.sin(f * 14);
+      p.fill(x, Math.max(42, y), 2, 2);
+    }
+    p.text("MONTH 1", 24, 134); ctext(p, "36 MONTHS OF AGING", 160, 134); p.text("MONTH 36", 258, 134);
+    if (T >= 4.5) { ctext(p, "25 SUPPORT-MATCHED SLICES, UNSEEN CONCS", 160, 148); }
+  } else if (T < 19) {
+    // 1-2 pt zero/span fails; 5 single-shot bottles = 18/25 PARTIAL
+    p.box(10, 18, 144, 142); ctext(p, "1-2 PT ZERO/SPAN", 82, 26);
+    [["RIDGE:  6 OF 25", 0], ["GBDT:   4 OF 25", 0], ["KNN:   14 OF 25", 0]].forEach(([s, _], i) => {
+      if (T < 9.5 + i * 1.2 && t !== null) return;
+      cross(p, 18, 50 + i * 22); p.text(s, 32, 51 + i * 22);
+    });
+    if (T >= 13.5) { ctext(p, "LATE DRIFT BREAKS", 82, 124); ctext(p, "SCALAR OFFSET/GAIN", 82, 136); }
+    p.box(164, 18, 146, 142); ctext(p, "5 SINGLE-SHOT", 237, 26);
+    const baseY = 134, y80 = 66;
+    for (let x = 172; x < 302; x += 3) p.dot(x, y80);
+    p.text("80% BAR", 254, y80 - 8);
+    const u = e(12.0, 2.0), h18 = Math.round(68 * (18 / 20) * u);
+    p.fill(214, baseY - h18, 46, h18, P.g25); p.frame(214, baseY - h18, 46, h18);
+    p.fill(225, baseY - h18 - 10, 24, 8, p.paper); ctext(p, "18/25", 237, baseY - h18 - 8);
+    ctext(p, "PARTIAL ONLY", 237, 142);
+  } else {
+    // 5 bracketed bottles x 3 reps = 15 fresh runs restores 3x (21/25 fresh_only beats augment 20/25)
+    p.box(10, 18, 300, 142);
+    ctext(p, "5 BRACKETED BOTTLES X 3 REPS (15 FRESH RUNS)", 160, 25);
+    const baseY = 124, y80 = 54;
+    for (let x = 20; x < 300; x += 3) p.dot(x, y80);
+    p.fill(18, y80 - 9, 18, 8, p.paper); p.text("80%", 20, y80 - 8);
+    const u = e(19.5, 2.0);
+    const bars = [
+      ["FROZEN B1", 19, "19/25", P.g25],
+      ["B1 + FRESH", 20, "20/25", P.g50],
+      ["FRESH ONLY", 21, "21/25", p.ink]
+    ];
+    bars.forEach(([nm, v, lbl, pat], i) => {
+      const bx = 44 + i * 90, hh = Math.round(70 * (v / 20) * u);
+      p.fill(bx, baseY - hh, 48, hh, pat); p.frame(bx, baseY - hh, 48, hh);
+      ctext(p, lbl, bx + 24, baseY - hh - 9); ctext(p, nm, bx + 24, 129);
+    });
+    if (T >= 24 || t === null) {
+      p.box(24, 140, 272, 16, p.ink);
+      ctext(p, "RESTORED (2.04X, B10 4/4): DISCARD OLD DATA", 160, 145, 1, p.paper);
+    }
+  }
+  const caps = T < 9 ? ["CAN A FEW CALIBRATION BOTTLES RESTORE 3X ACROSS 36 MONTHS?", "ESTABLISHED PROTOCOL: UNSEEN CONCENTRATIONS HELD OUT."]
+    : T < 19 ? ["1-2 PT ZERO/SPAN FAILS ON LATE DRIFT. 5 SINGLE SHOTS STOP AT 18/25.", "ESTABLISHED ON UCI DRIFT (10-1000 PPM NON-SULFUR)."]
+    : ["5 BOTTLES X 3 REPS (15 RUNS) RESTORES 3X (21/25) BY DROPPING BATCH 1.", "ESTABLISHED BURDEN AT PPM. UNTESTED AT PPB (RULE 7)."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 13. structure straight to smell (sw-qsor M1-M4) ---------- */
 function qsor(p, t) {
-  const { P } = p, T = t === null ? 32 : t % 34, e = (a, d) => ease((T - a) / d);
+  const { P } = p, T = t === null ? 20 : t % 22, e = (a, d) => ease((T - a) / d);
   p.fill(0, 0, 320, 200, P.g6);
   p.text("SW-QSOR: MOLECULE STRUCTURE TO SMELL", 8, 5);
   if (T < 11) {
-    // molecule graph -> POM -> odour bars, plus H2S blind spot
     p.box(10, 22, 92, 94); ctext(p, "MOLECULE", 56, 28);
-    // hexagon ring
     const pts = [[56, 46], [74, 56], [74, 76], [56, 86], [38, 76], [38, 56]];
     for (let i = 0; i < 6; i++) { const a = pts[i], b = pts[(i + 1) % 6]; p.line(a[0], a[1], b[0], b[1]); p.disc(a[0], a[1], 2); }
     p.line(74, 56, 88, 48); p.disc(88, 48, 2);
@@ -1014,8 +1257,7 @@ function qsor(p, t) {
       ctext(p, "HELD OUT BY ANALOGUE FAMILIES (TANIMOTO 0.70)", 160, 132);
       ctext(p, "NO CLOSE COUSINS SHARED BETWEEN TRAIN AND TEST", 160, 144);
     }
-  } else if (T < 22) {
-    // Unfamiliar molecules (<0.5 sim): MW floor 0.66, RF 0.74, Lookup-W 0.78, POM 0.85 (+0.08) + H2S callout
+  } else {
     p.box(10, 18, 188, 142);
     p.text("UNFAMILIAR MOLS (SIM UNDER 0.5)", 16, 25);
     const u = e(11.5, 2.2), baseY = 142;
@@ -1029,38 +1271,69 @@ function qsor(p, t) {
     ctext(p, "POM OVER LOOKUP", 258, 28);
     ctext(p, "+0.08 AUC", 258, 44, 2);
     ctext(p, "0.881 OVERALL", 258, 70);
-    if (T >= 16) {
+    if (T >= 16 || t === null) {
       p.box(206, 94, 104, 66, p.ink);
       ctext(p, "HARD BLIND SPOT:", 258, 101, 1, p.paper);
       ctext(p, "H2S (NO BONDS)", 258, 115, 1, p.paper);
       ctext(p, "PREDICTED", 258, 129, 1, p.paper);
       ctext(p, "ODORLESS: 92%", 258, 142, 1, p.paper);
     }
-  } else {
-    // Milestones 6 & 7: ceiling = incompleteness (0.823 extra-pos), PU-EM +0.0055 closed
-    p.box(10, 18, 146, 142);
-    ctext(p, "M6: THE CEILING", 83, 25);
-    p.oval(62, 74, 34, 28, P.g12); p.oval(104, 74, 34, 28, P.g25);
-    p.fill(36, 69, 14, 11, p.paper); p.text("GS", 39, 72);
-    p.fill(115, 69, 14, 11, p.paper); p.text("LF", 118, 72);
-    p.fill(74, 69, 18, 11, p.paper); ctext(p, "33%", 83, 72);
-    ctext(p, "SHARED POSITIVES", 83, 110);
-    ctext(p, "YET EXTRA-POS AUC:", 83, 126);
-    ctext(p, "0.823 (INCOMPLETE!)", 83, 138);
-    p.box(164, 18, 146, 142);
-    ctext(p, "M7: PU-EM LOSS", 237, 25);
-    if (T >= 25.5 || t === null) {
-      p.text("GS TO LF: +0.0055", 174, 48);
-      p.text("LF TO GS: +0.0027", 174, 62);
-      p.text("BAR WAS:  +0.0100", 174, 76);
-      p.box(176, 92, 122, 24, p.ink); ctext(p, "STOP: LOSS CLOSED", 237, 101, 1, p.paper);
-      p.text("PLAIN BCE CUTS", 174, 128);
-      p.text("BRIER BY 27-40%", 174, 140);
-    }
   }
   const caps = T < 11 ? ["SKIP RECEPTORS: MAP MOLECULE STRUCTURE DIRECTLY TO SMELL WORDS.", "ESTABLISHED: TESTED WITH ANALOGUE FAMILIES HELD OUT."]
-    : T < 22 ? ["GRAPH POM BEATS LOOKUP (+0.08) FAR OUT, BUT CALLS H2S ODORLESS.", "ESTABLISHED: REAL SIGNAL, WITH A BOND-BASED BLIND SPOT."]
-    : ["TWO DATABASES AGREE ON 33%, YET POM RANKS MISSED LABELS AT 0.823.", "ESTABLISHED: INCOMPLETE LABELS. PU-EM ADDS ONLY +0.0055."];
+    : ["GRAPH POM BEATS LOOKUP (+0.08) FAR OUT, BUT CALLS H2S ODORLESS.", "ESTABLISHED: REAL SIGNAL, WITH A BOND-BASED BLIND SPOT."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+/* ---------- 13b. label ceiling & PU-EM loss (sw-qsor M6-M7) ---------- */
+function qsor_ceiling(p, t) {
+  const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("SW-QSOR M6-M7: LABEL CEILING AND PU-EM", 8, 5);
+  if (T < 9) {
+    p.box(10, 18, 300, 142);
+    ctext(p, "TWO FRAGRANCE DATABASES OVERLAP ON ONLY 33%", 160, 28);
+    p.oval(122, 86, 56, 38, P.g12); p.oval(198, 86, 56, 38, P.g25);
+    p.fill(78, 78, 40, 16, p.paper); ctext(p, "GS", 98, 83);
+    p.fill(204, 78, 40, 16, p.paper); ctext(p, "LF", 224, 83);
+    p.fill(144, 76, 32, 20, p.ink); ctext(p, "33%", 160, 83, 1, p.paper);
+    ctext(p, "SUBJECTIVITY, OR INCOMPLETE LABELLING?", 160, 140);
+  } else if (T < 19) {
+    p.box(10, 18, 300, 142);
+    ctext(p, "M6: RANKING THE OTHER SOURCE'S UNMENTIONED POSITIVES", 160, 26);
+    const u = e(9.5, 2.0), baseY = 126;
+    const bars = [["MW FLOOR", 44, "0.63", P.g12], ["LF TO GS", 66, "0.773", P.g25], ["GS TO LF", 76, "0.823", p.ink]];
+    bars.forEach(([nm, h, v, pat], i) => {
+      const bx = 46 + i * 88, hh = Math.round(h * u);
+      p.fill(bx, baseY - hh, 48, hh, pat); p.frame(bx, baseY - hh, 48, hh);
+      ctext(p, v, bx + 24, baseY - hh - 9); ctext(p, nm, bx + 24, 130);
+    });
+    if (T >= 13.5) {
+      p.box(24, 142, 272, 15, p.ink);
+      ctext(p, "INCOMPLETE LABELS DOMINATE (NOT SUBJECTIVITY)", 160, 147, 1, p.paper);
+    }
+  } else {
+    p.box(10, 18, 150, 142); ctext(p, "M7: PU-EM GAIN", 85, 26);
+    const baseY = 128, yBar = 58;
+    for (let x = 18; x < 152; x += 3) p.dot(x, yBar);
+    p.text("+0.010 BAR", 104, yBar - 8);
+    const u = e(19.5, 2.0);
+    const h1 = Math.round(70 * (0.0055 / 0.010) * u), h2 = Math.round(70 * (0.0027 / 0.010) * u);
+    p.fill(34, baseY - h1, 34, h1, P.g50); p.frame(34, baseY - h1, 34, h1);
+    p.fill(98, baseY - h2, 34, h2, P.g25); p.frame(98, baseY - h2, 34, h2);
+    ctext(p, "+0.0055", 51, baseY - h1 - 9); ctext(p, "GS TO LF", 51, 134);
+    ctext(p, "+0.0027", 115, baseY - h2 - 9); ctext(p, "LF TO GS", 115, 134);
+    p.box(168, 18, 142, 142); ctext(p, "VERDICT", 239, 26);
+    if (T >= 22.5 || t === null) {
+      p.box(178, 44, 122, 30, p.ink); ctext(p, "STOP AT PHASE 1", 239, 51, 1, p.paper); ctext(p, "LOSS ROUTE CLOSED", 239, 62, 1, p.paper);
+      p.text("SIDE FINDING:", 178, 92);
+      p.text("PLAIN BCE CUTS", 178, 108);
+      p.text("BRIER ERROR BY", 178, 120);
+      p.text("27 TO 40 PERCENT", 178, 134);
+    }
+  }
+  const caps = T < 9 ? ["GOODSCENTS AND LEFFINGWELL SHARE ONLY 33% OF POSITIVE TAGS.", "ESTABLISHED ACROSS 120 SHARED DESCRIPTORS."]
+    : T < 19 ? ["A MODEL TRAINED ON ONE RANKS THE OTHER'S MISSED TAGS AT 0.823.", "ESTABLISHED: INCOMPLETE ANNOTATION DOMINATES."]
+    : ["PU-EM ADDED +0.0055 (FAILING +0.010). PLAIN BCE CUTS BRIER 27-40%.", "ESTABLISHED: LOSS-FUNCTION ROUTE CLOSED ON RANKING."];
   tagBand(p, caps[0], caps[1]);
 }
 
@@ -1126,7 +1399,61 @@ function judge(p, t) {
   tagBand(p, caps[0], caps[1]);
 }
 
-const SCENES = { sniff, learn, breath: breathScene, chroma, gut, ring, trouble, baseline, proof, suite, biomimetic, ppb, qsor, judge };
+/* ---------- 14b. individual detection & specific anosmia (sw-odor-judge M2) ---------- */
+function judge_detect(p, t) {
+  const { P } = p, T = t === null ? 28 : t % 30, e = (a, d) => ease((T - a) / d);
+  p.fill(0, 0, 320, 200, P.g6);
+  p.text("SW-ODOR-JUDGE M2: INDIVIDUAL DETECTION", 8, 5);
+  if (T < 9) {
+    p.box(10, 18, 300, 142);
+    ctext(p, "DETECTION RATES ACROSS 55 PEOPLE (956 STIMULI)", 160, 28);
+    const u = e(1.0, 2.2);
+    p.box(24, 62, 272, 24, p.paper);
+    p.fill(24 + Math.round(272 * 0.39), 63, Math.round(272 * 0.61 * u), 22, P.g50);
+    p.fill(24 + Math.round(272 * 0.766), 56, 3, 36, p.ink);
+    p.text("39% MIN", 112, 94); ctext(p, "77% MEDIAN", 232, 50); p.text("100%", 274, 94);
+    if (T >= 4.5) {
+      p.box(24, 118, 272, 26, p.ink);
+      ctext(p, "SPECIFIC ANOSMIA, OR JUST GLOBAL SENSITIVITY?", 160, 128, 1, p.paper);
+    }
+  } else if (T < 20) {
+    p.box(10, 18, 140, 142); ctext(p, "1-PARAM RASCH", 80, 26);
+    ctext(p, "POP RATE +", 80, 48); ctext(p, "1 NUMBER/PERSON", 80, 60);
+    p.box(26, 78, 108, 36, p.ink); ctext(p, "0.862 AUC", 80, 91, 2, p.paper);
+    ctext(p, "ZERO CHEMISTRY", 80, 130); ctext(p, "USED AT ALL", 80, 142);
+    p.box(158, 18, 152, 142); ctext(p, "40 REPEATS BRIER", 234, 26);
+    const u = e(9.5, 2.0), baseY = 132;
+    const hF = Math.round(74 * u), hB = Math.round(72 * u);
+    p.fill(176, baseY - hF, 44, hF, P.g25); p.frame(176, baseY - hF, 44, hF);
+    p.fill(244, baseY - hB, 44, hB, P.g50); p.frame(244, baseY - hB, 44, hB);
+    ctext(p, "0.116", 198, baseY - hF - 9); ctext(p, "FLOOR C", 198, 138);
+    ctext(p, "0.113", 266, baseY - hB - 9); ctext(p, "BAYES", 266, 138);
+    if (T >= 14) ctext(p, "HEADROOM: -0.002", 234, 42);
+  } else {
+    p.box(10, 18, 300, 142);
+    ctext(p, "PHASE 1 GATE: ALL THREE CRITERIA FAIL", 160, 26);
+    const gates = [
+      "BRIER HEADROOM: -0.002 (BAR +0.020)",
+      "CROSS-DILUTION R: 0.012 (BAR 0.15)",
+      "REPEAT RESIDUAL R: 0.050 (BAR 0.10)"
+    ];
+    gates.forEach((s, i) => {
+      if (T < 20.5 + i * 1.4 && t !== null) return;
+      cross(p, 24, 48 + i * 22); p.text(s, 38, 49 + i * 22);
+    });
+    if (T >= 25 || t === null) {
+      p.box(24, 118, 272, 32, p.ink);
+      ctext(p, "STOP AT PHASE 1: DETECTION CLOSED", 160, 125, 1, p.paper);
+      ctext(p, "NEEDS MULTI-TRIAL 3-AFC THRESHOLDS", 160, 138, 1, p.paper);
+    }
+  }
+  const caps = T < 9 ? ["PEOPLE DETECT 39% TO 100% OF SMELLS. IS SPECIFIC ANOSMIA PREDICTABLE?", "ESTABLISHED ON KELLER 2016 (55 SUBJECTS, 956 STIMULI)."]
+    : T < 20 ? ["ONE SENSITIVITY NUMBER HITS 0.862 AUC AND THE EXACT BAYES FLOOR.", "ESTABLISHED: BRIER 0.116 VS 0.113 BAYES (-0.002 HEADROOM)."]
+    : ["MOLECULE-SPECIFIC STABILITY IS 0.012. DETECTION STOPS AT PHASE 1.", "ESTABLISHED: BOTH PLEASANTNESS AND DETECTION CLOSED HERE."];
+  tagBand(p, caps[0], caps[1]);
+}
+
+const SCENES = { sniff, learn, breath: breathScene, chroma, gut, ring, trouble, baseline, plain_sensors, plain_smell, suite, biomimetic, ppb, ppb_recal, qsor, qsor_ceiling, judge, judge_detect, proof };
 
 /* ---------- sound: a few synthesised cues, off by default ---------- */
 const soundBox = $("#sound");
@@ -1164,11 +1491,16 @@ const CUES = {
   trouble: [[32, 1, () => tone(300, 0, 0.3, "triangle", 0.3, 220)], [32, 8, () => tone(300, 0, 0.3, "triangle", 0.3, 220)], [32, 15, () => tone(300, 0, 0.3, "triangle", 0.3, 220)], [32, 22, () => tone(300, 0, 0.5, "triangle", 0.3, 180)]],
   baseline: [[34, 11.5, () => pop(300)], [34, 18, () => ding(523)], [34, 26, () => tone(660, 0, 0.5, "triangle", 0.3, 440)]],
   proof: [0, 1, 2, 3, 4].map(i => [28, 0.4 + i * 4.5, () => ding(440 + i * 50)]).concat([[28, 22, () => { tone(262, 0, 1, "sine", 0.3); tone(330, 0.05, 1, "sine", 0.25); }]]),
+  plain_sensors: [[30, 0.8, () => pop(280)], [30, 7.2, () => ding(440)], [30, 16.5, () => tone(260, 0, 0.5, "triangle", 0.3, 180)], [30, 25.5, () => ding(523)]],
+  plain_smell: [[30, 1.2, () => pop(300)], [30, 10.5, () => tone(260, 0, 0.5, "triangle", 0.3, 180)], [30, 16, () => tone(240, 0, 0.4, "triangle", 0.3, 180)], [30, 24, () => ding(523)]],
   suite: [[30, 0.6, () => pop(280)], [30, 4.1, () => pop(320)], [30, 7.6, () => pop(360)], [30, 11.1, () => pop(400)], [30, 16.4, () => ding(523)], [30, 24.8, () => ding(659)]],
   biomimetic: [[30, 1, () => pop(280)], [30, 9.5, () => tone(300, 0, 0.4, "triangle", 0.3, 220)], [30, 19.3, () => tone(240, 0, 0.5, "triangle", 0.3, 170)]],
   ppb: [[32, 1, () => pop(300)], [32, 9.5, () => ding(523)], [32, 13, () => tone(300, 0, 0.4, "triangle", 0.3, 190)], [32, 20.5, () => tone(260, 0, 0.5, "triangle", 0.3, 170)]],
-  qsor: [[34, 1, () => pop(300)], [34, 11.5, () => ding(659)], [34, 16, () => tone(280, 0, 0.4, "triangle", 0.3, 200)], [34, 22.5, () => ding(523)], [34, 25.5, () => tone(240, 0, 0.5, "triangle", 0.3, 180)]],
-  judge: [[30, 1, () => pop(280)], [30, 9.5, () => ding(440)], [30, 13, () => tone(260, 0, 0.6, "triangle", 0.3, 180)], [30, 20.5, () => ding(523)]]
+  ppb_recal: [[30, 1, () => pop(300)], [30, 10, () => tone(280, 0, 0.4, "triangle", 0.3, 200)], [30, 20, () => ding(523)], [30, 24, () => ding(659)]],
+  qsor: [[22, 1, () => pop(300)], [22, 11.5, () => ding(659)], [22, 16, () => tone(280, 0, 0.4, "triangle", 0.3, 200)]],
+  qsor_ceiling: [[30, 1, () => pop(280)], [30, 10, () => ding(523)], [30, 22.5, () => tone(240, 0, 0.5, "triangle", 0.3, 180)]],
+  judge: [[30, 1, () => pop(280)], [30, 9.5, () => ding(440)], [30, 13, () => tone(260, 0, 0.6, "triangle", 0.3, 180)], [30, 20.5, () => ding(523)]],
+  judge_detect: [[30, 1, () => pop(280)], [30, 10, () => ding(523)], [30, 20.5, () => tone(240, 0, 0.6, "triangle", 0.3, 170)]]
 };
 function playCues(f, prev, T) {
   for (const [per, at, fn] of CUES[f.cv.dataset.scene] || []) {
@@ -1274,6 +1606,18 @@ const NARR = {
     "And fifth, people must actually do better with it.",
     "Until then, an electronic nose is a promising instrument, not a diagnosis. Ask for the evidence."
   ],
+  plain_sensors: [
+    "Before buying hardware, we tested these claims ourselves on public laboratory data.",
+    "Bad breath tests need parts per billion, but public sulfur sensor data stops a thousand times higher.",
+    "Even there, clean air before the gas arrived fooled the sensors, and aging broke them unless recalibrated from scratch with five gas bottles.",
+    "And copying how an animal nose processes signals worked no better than simple standard math."
+  ],
+  plain_smell: [
+    "What about predicting smells straight from a molecule's shape?",
+    "Nearly three-quarters of human smell receptors have zero lab data. A modern graph model did learn real odour patterns, yet called rotten-egg gas odourless.",
+    "And when we tested whether you can predict one person's own smell ratings, both liking and detection hit the noise floor.",
+    "The average of fifty-four strangers already matched how well a person agreed with themselves."
+  ],
   suite: [
     "Before buying hardware, we built a software-defined electronic nose suite: four open projects testing four distinct claims on published data.",
     "sw-enose models biology stage by stage. sw-ppb asks if sensors can resolve breath concentrations. sw-qsor maps structure straight to smell. And sw-odor-judge tests whether one person's taste is predictable.",
@@ -1290,25 +1634,41 @@ const NARR = {
     "On UCI's sixteen metal-oxide sensors for non-sulfur gases, freshly calibrated regression resolves one-point-three to one-point-five times within a single batch. But across thirty-six months of aging, uncalibrated drift destroys the three-fold bar.",
     "On actual hydrogen sulfide and methyl mercaptan at two to twenty-five parts per million, no model clears three-fold under block hold-out, and clean air before the gas is even released scores almost the same, exposing baseline carryover. By Rule 7, a failure at parts per million transfers down to parts per billion."
   ],
+  ppb_recal: [
+    "Milestone 2 asked how much recalibration restores three-fold resolution across thirty-six months of sensor aging.",
+    "Simple one-point or two-point calibration checks failed on late drift. Even five single-shot gas bottles fell short of the eighty-percent bar.",
+    "Restoring three-fold across three years took five bracketed concentrations times three replicates — fifteen fresh runs per gas — discarding old training data completely."
+  ],
   qsor: [
     "sw-qsor skips receptors and maps molecular structure straight to a hundred and thirty-eight odour words across nearly five thousand molecules, holding out whole families of chemical analogues.",
-    "On unfamiliar molecules below zero-point-five similarity, a fingerprint forest did no better than neighbour lookup. Reimplementing OpenPOM's graph network kept zero-point-eight-eight-one AUC and beat lookup by zero-point-zero-eight, though its bond-based readout calls single-atom hydrogen sulfide odorless at ninety-two percent.",
-    "Measuring the ceiling showed GoodScents and Leffingwell overlap on only thirty-three percent of positive labels, yet a model trained on one ranks the other's unmentioned positives at zero-point-eight-two-three. The gap is incomplete annotation, not subjectivity, and positive-unlabelled EM training added at most half a point, closing the loss-function route on ranking."
+    "On unfamiliar molecules below zero-point-five similarity, a fingerprint forest did no better than neighbour lookup. Reimplementing OpenPOM's graph network kept zero-point-eight-eight-one AUC and beat lookup by zero-point-zero-eight, though its bond-based readout calls single-atom hydrogen sulfide odorless at ninety-two percent."
+  ],
+  qsor_ceiling: [
+    "Next we measured the label ceiling. GoodScents and Leffingwell overlap on only thirty-three percent of positive odour tags.",
+    "Yet a model trained on one ranks the other's unmentioned positives at zero-point-eight-two-three, proving incomplete annotation dominates over subjectivity.",
+    "Positive-unlabelled EM training added at most half a point, closing the loss-function route on ranking, while plain cross-entropy cut calibration error by up to forty percent."
   ],
   judge: [
     "Because smell receptor genes vary between people, sw-odor-judge asked whether one person's pleasantness rating is predictable at all, using Keller and Vosshall's fifty-five-person dataset and measuring the ceiling before building any model.",
     "Each person's own repeat reliability had a median correlation of zero-point-five-one, while the average of the other fifty-four people already hit zero-point-five-zero, leaving headroom of just zero-point-zero-two. Cross-dilution stability was zero-point-one-seven against a zero-point-three bar, so the pleasantness judge stopped at Milestone 1.",
     "Concentration strongly drives whether you detect a smell, eighty-eight percent versus sixty-three, but explains under one percent of how much you like it. And by founding rule, the project is never used to score or rank people."
+  ],
+  judge_detect: [
+    "Milestone 2 tested the one open branch: individual smell detection and specific anosmia, where people span thirty-nine to a hundred percent.",
+    "Adding just one personal sensitivity number to the population rate hit zero-point-eight-six-two AUC and matched the exact repeat-noise floor, zero-point-one-one-six versus zero-point-one-one-three.",
+    "Cross-dilution stability of molecule-specific misses was zero-point-zero-one-two, indistinguishable from zero — closing detection too on single-trial data."
   ]
 };
 // the scene clock (seconds) at the start of each line; the extra last value is where the last line holds
 const SYNC = {
   sniff: [0, 5, 10, 15, 20, 25.9], learn: [0, 7.5, 13.5, 20, 27.9], breath: [0, 9, 16, 22, 29.9],
   chroma: [0, 7.5, 18, 24.5, 29.9], gut: [0, 10, 19.5, 27.9], ring: [0, 8, 16, 23, 29.9], trouble: [0, 8, 15, 22, 31.9], baseline: [0, 11, 17.5, 25.5, 33.9], proof: [0, 4.5, 9, 13.5, 18, 22, 27.9],
-  suite: [0, 7.5, 16, 24, 29.9], biomimetic: [0, 9, 19, 29.9], ppb: [0, 9, 20, 31.9], qsor: [0, 11, 22, 33.9], judge: [0, 9, 20, 29.9]
+  plain_sensors: [0, 6.5, 14, 23, 29.9], plain_smell: [0, 6, 15, 23, 29.9],
+  suite: [0, 7.5, 16, 24, 29.9], biomimetic: [0, 9, 19, 29.9], ppb: [0, 9, 20, 31.9], ppb_recal: [0, 9, 19, 29.9],
+  qsor: [0, 11, 21.9], qsor_ceiling: [0, 9, 19, 29.9], judge: [0, 9, 20, 29.9], judge_detect: [0, 9, 20, 29.9]
 };
 // length in seconds of each recorded line, so the picture runs at the speed of the voice
-const DUR = {"sniff":[7.68,7.12,7.8,8.2,4.28],"learn":[7.88,5.8,8.8,6.52],"breath":[9.52,4.44,4.36,7.84],"chroma":[8.4,12.36,8.6,7.68],"gut":[7.28,10.04,6.44],"ring":[9.16,10.24,11.16,8.72],"trouble":[8.64,2.92,5.8,6.28],"baseline":[7.68,6.88,7.84,8.0],"proof":[4.48,4.92,2.88,3.52,3.96,6.92],"suite":[9.32,18.36,11.44,7.44],"biomimetic":[17.13,15.16,13.27],"ppb":[18.6,15.87,19.86],"qsor":[12.2,21.65,22.6],"judge":[14.08,20.24,13.63]};
+const DUR = {"sniff":[7.68,7.12,7.8,8.2,4.28],"learn":[7.88,5.8,8.8,6.52],"breath":[9.52,4.44,4.36,7.84],"chroma":[8.4,12.36,8.6,7.68],"gut":[7.28,10.04,6.44],"ring":[9.16,10.24,11.16,8.72],"trouble":[8.64,2.92,5.8,6.28],"baseline":[7.68,6.88,7.84,8.0],"proof":[4.48,4.92,2.88,3.52,3.96,6.92],"plain_sensors":[5.0,7.04,9.56,5.8],"plain_smell":[3.44,10.24,7.56,5.72],"suite":[9.32,18.36,11.44,7.44],"biomimetic":[17.13,15.16,13.27],"ppb":[18.6,15.87,19.86],"ppb_recal":[7.44,8.84,11.64],"qsor":[12.2,21.65],"qsor_ceiling":[8.04,9.28,11.08],"judge":[14.08,20.24,13.63],"judge_detect":[8.8,13.24,10.48]};
 const voiceBox = $("#voice"), tourBtn = $("#tour");
 const speech = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 let voice = null, token = 0, touring = false, cur = null;
